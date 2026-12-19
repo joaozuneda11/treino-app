@@ -32,6 +32,10 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .top .who small{display:block;font-weight:400;color:var(--steel);font-size:13px}
 .top .clock{color:var(--steel);font-size:15px}
 .link{color:var(--blue);font-weight:600;padding:8px 0;min-height:44px}
+/* voltar para a home: sempre no mesmo canto, alvo grande para o polegar */
+.back{display:flex;align-items:center;gap:2px;color:var(--blue);font-weight:600;min-height:44px;padding:8px 10px 8px 0;margin-left:-4px}
+.back svg{width:22px;height:22px;flex:none}
+.top .who{text-align:center;line-height:1.2}
 
 /* trilho da sessão: um segmento por exercício, preenchido pelas séries feitas */
 .rail{display:flex;gap:4px;margin:10px 0 18px}
@@ -169,8 +173,27 @@ function render() {
   ({ pre, set: setScreen, rest: restScreen, done: doneScreen })[S.fase]();
 }
 
+/* ---------- navegação ----------
+   Duas paradas no histórico: home (sem hash) e sessão (#s=id). Dentro da sessão, série, descanso
+   e feito trocam no lugar; o progresso já está salvo em localStorage, então sair nunca perde dados. */
+const BASE = location.pathname + location.search;
+const hashId = () => { const m = location.hash.match(/s=([\w-]+)/); return m && DATA.sessoes.some(s => s.id === m[1]) ? m[1] : null; };
+const BACK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const backBtn = () => `<button class="back" id="toHome" aria-label="Voltar para as sessões">${BACK}Sessões</button>`;
+function toHome() {
+  if (history.state && history.state.v === 's') history.back(); // popstate chama home()
+  else home();
+}
+addEventListener('popstate', () => {
+  sheetEl.innerHTML = '';
+  const id = hashId();
+  if (id) { if (!sess || sess.id !== id) openSession(id, false); }
+  else if (sess) home();
+});
+
 function home() {
   sess = null; S = null; clearInterval(tick);
+  if (location.hash) history.replaceState(null, '', BASE);
   const rows = DATA.sessoes.map(s => {
     const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0;
     const tot = s.exercicios.reduce((a, e) => a + e.series, 0);
@@ -186,13 +209,14 @@ function home() {
   $('#cfg').onclick = config; flush();
 }
 
-function openSession(id) {
+function openSession(id, push = true) {
+  if (push) history.pushState({ v: 's', id }, '', `#s=${id}`);
   sess = DATA.sessoes.find(s => s.id === id); S = load(id) || fresh(sess);
   render(); keepAwake(); startTick();
 }
 
 function topBar() {
-  return `<div class="top"><div class="who">${sess.nome}<small class="clock" id="clock"></small></div>
+  return `<div class="top">${backBtn()}<div class="who">${sess.nome}<small class="clock" id="clock"></small></div>
     <button class="link" id="list">Exercícios</button></div>
     <div class="rail">${sess.exercicios.map((e, i) => `<i class="${i === S.i && S.fase !== 'done' ? 'now' : ''}"><b style="width:${S.ex[i].skip ? 100 : Math.min(100, S.ex[i].sets.length / e.series * 100)}%"></b></i>`).join('')}</div>`;
 }
@@ -204,13 +228,13 @@ function pre() {
     : reduz ? ['Versão reduzida', sess.reduzida] : ['Treino normal', `Duração prevista: ${sess.duracao}.`];
   if (reduz !== S.reduzida) { S.reduzida = reduz; save(); }
   app.innerHTML = `<div class="screen">
-    <div class="top"><button class="link" id="back">Voltar</button></div>
+    <div class="top">${backBtn()}</div>
     <h1 class="h">${sess.nome}</h1><p class="sub">Antes de começar</p>
     <div class="q"><div>Quantas horas você dormiu?</div><div class="chips" id="sono">${[5, 6, 7, 8, 9].map(h => `<button data-v="${h}" class="${S.sono === h ? 'on' : ''}">${h}${h === 9 ? '+' : ''}</button>`).join('')}</div></div>
     <div class="q"><div>Dor na lombar agora, de 0 a 10</div><div class="chips" id="lomb">${[0, 1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${lomb === v ? 'on' : ''}">${v}${v === 5 ? '+' : ''}</button>`).join('')}</div></div>
     <div class="verdict"><b>${verdict[0]}</b>${esc(verdict[1])}</div>
     <div style="margin-top:auto;padding-top:20px"><button class="go" id="start">Começar treino<small>${E(0).nome}</small></button></div></div>`;
-  $('#back').onclick = home;
+  $('#toHome').onclick = toHome;
   $('#sono').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.sono = +b.dataset.v; save(); pre(); } };
   $('#lomb').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.lombar = +b.dataset.v; save(); pre(); } };
   $('#start').onclick = () => { unlockAudio(); S.inicio = Date.now(); S.fase = 'set'; S.i = 0; S.draft = draftFor(0); save(); render(); };
@@ -308,13 +332,13 @@ function doneScreen() {
     <h1 class="h">Treino feito</h1><p class="sub">${Math.round((S.fim - S.inicio) / 60000)} minutos.</p>
     <div class="sync" id="sync"></div>
     <pre class="out" id="out">${esc(t)}</pre>
-    <div style="margin-top:auto;padding-top:16px"><button class="go" id="share">Compartilhar resumo</button>
-    <div class="minor"><button id="copy">Copiar</button><button id="reopen">Voltar ao treino</button><button id="home">Sessões</button></div></div></div>`;
+    <div style="margin-top:auto;padding-top:16px"><button class="go" id="fim">Pronto<small>Voltar às sessões</small></button>
+    <div class="minor"><button id="share">Compartilhar</button><button id="copy">Copiar</button><button id="reopen">Voltar ao treino</button></div></div></div>`;
   bindTop();
   $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) {} } else copy(t); };
   $('#copy').onclick = () => copy(t);
   $('#reopen').onclick = () => { S.fim = null; S.fase = 'set'; const k = nextIdx(); S.i = k ?? S.i; S.draft = draftFor(S.i); save(); render(); startTick(); };
-  $('#home').onclick = home;
+  $('#fim').onclick = toHome;
   if (S.enviadoFim == null) { enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save(); }
   else if (S.enviadoFim !== S.fim || S.enviadoSnap !== snap()) { syncState = { k: 'resend', msg: 'Este treino já foi enviado. Mudou algo?' }; }
   drawSync(); flush();
@@ -402,9 +426,9 @@ function list() {
     const i = +b.dataset.go; S.ex[i].skip = false; S.i = i; S.draft = draftFor(i); S.rest = null; S.overFrom = null; S.fase = 'set'; save(); render();
   });
   $('#fin').onclick = () => { if (confirm('Encerrar o treino e gerar o resumo?')) { S.fase = 'done'; S.fim = Date.now(); S.rest = null; save(); render(); } };
-  $('#out').onclick = home;
+  $('#out').onclick = toHome;
 }
-function bindTop() { const l = $('#list'); if (l) l.onclick = list; drawClock(); }
+function bindTop() { const l = $('#list'); if (l) l.onclick = list; const b = $('#toHome'); if (b) b.onclick = toHome; drawClock(); }
 
 /* ---------- envio automático (repo privado no GitHub) ---------- */
 const fila = () => { try { return JSON.parse(localStorage.getItem(FILA)) || []; } catch (e) { return []; } };
@@ -518,8 +542,14 @@ async function copy(t) {
   const b = $('#copy'); if (b) b.textContent = 'Copiado';
 }
 
-const h = location.hash.match(/s=([\w-]+)/);
-h && DATA.sessoes.some(s => s.id === h[1]) ? openSession(h[1]) : home();
+/* início: link direto #s=id abre a sessão com a home atrás, para o voltar cair na home e não fora do app */
+(() => {
+  const id = hashId();
+  if (!id) return home();
+  if (history.state && history.state.v === 's' && history.state.id === id) return openSession(id, false); // recarregou
+  history.replaceState(null, '', BASE);
+  openSession(id);
+})();
 </script>
 </body>
 </html>
