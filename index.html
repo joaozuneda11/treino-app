@@ -315,8 +315,32 @@ function doneScreen() {
   $('#copy').onclick = () => copy(t);
   $('#reopen').onclick = () => { S.fim = null; S.fase = 'set'; const k = nextIdx(); S.i = k ?? S.i; S.draft = draftFor(S.i); save(); render(); startTick(); };
   $('#home').onclick = home;
-  if (S.enviadoFim !== S.fim) { enqueue(); S.enviadoFim = S.fim; save(); }
+  if (S.enviadoFim == null) { enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save(); }
+  else if (S.enviadoFim !== S.fim || S.enviadoSnap !== snap()) { syncState = { k: 'resend', msg: 'Este treino já foi enviado. Mudou algo?' }; }
   drawSync(); flush();
+}
+
+/* envio repetido: só com confirmação */
+const snap = () => JSON.stringify(S.ex.map(x => [x.sets, x.skip, x.nota]));
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function confirmResend() {
+  const mudou = S.enviadoSnap !== snap();
+  const antes = Math.round((S.enviadoFim - S.inicio) / 60000), agora = Math.round((S.fim - S.inicio) / 60000);
+  const outroFim = antes !== agora;
+  sheet(`<h2>Enviar de novo?</h2>
+    <p>Este treino já foi enviado (fim às ${hhmm(S.enviadoFim)}, ${antes} min). Enviar de novo substitui o anterior, e o Arnold registra como correção.</p>
+    <p><b>O que mudou</b>${mudou ? 'Séries, RIR ou notas foram alterados.' : 'Nenhuma série, RIR ou nota mudou.'}${outroFim ? ` A duração passaria de ${antes} para ${agora} min.` : ''}</p>
+    <div class="row" style="flex-direction:column;gap:8px">
+      ${outroFim ? `<button class="pri" id="keep">Enviar mantendo ${antes} min</button><button id="new">Enviar com ${agora} min</button>` : '<button class="pri" id="new">Enviar de novo</button>'}
+      <button id="x">Cancelar</button></div>`);
+  const go = keepFim => {
+    if (keepFim) S.fim = S.enviadoFim;
+    enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save();
+    sheetEl.innerHTML = ''; syncState = { k: 'idle' }; render();
+  };
+  const k = $('#keep'); if (k) k.onclick = () => go(true);
+  $('#new').onclick = () => go(false);
+  $('#x').onclick = () => { sheetEl.innerHTML = ''; };
 }
 
 function summary() {
@@ -426,6 +450,10 @@ async function flush() {
 }
 function drawSync() {
   const el = $('#sync'); if (!el) return;
+  if (syncState.k === 'resend' && !fila().length) {
+    el.className = 'sync wait'; el.innerHTML = `<i></i><span>${esc(syncState.msg)}</span><button id="retry">Enviar de novo</button>`;
+    $('#retry').onclick = confirmResend; return;
+  }
   const k = fila().length ? syncState.k : (syncState.k === 'idle' ? 'ok' : syncState.k);
   const msg = syncState.msg || (fila().length ? 'Na fila para envio' : 'Enviado');
   el.className = `sync ${k}`; el.innerHTML = `<i></i><span>${esc(msg)}</span>${k === 'ok' ? '' : '<button id="retry">' + (localStorage.getItem(TOKEN) ? 'Tentar de novo' : 'Ligar') + '</button>'}`;
