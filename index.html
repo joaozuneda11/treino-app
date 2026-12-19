@@ -91,10 +91,15 @@ h1.h{font-family:var(--cond);font-weight:700;font-size:44px;line-height:1;margin
 .sub{color:var(--steel)}
 .sessions{display:grid;gap:10px;margin-top:22px}
 .sessions button{display:flex;align-items:baseline;gap:12px;text-align:left;padding:18px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line)}
-.sessions button b{font-family:var(--cond);font-size:30px;line-height:1}
+.sessions button b{font-family:var(--cond);font-size:30px;line-height:1;white-space:nowrap}
 .sessions button span{color:var(--steel);font-size:14px;margin-left:auto;text-align:right}
 .sessions button.resume{border-color:var(--blue)}
 .sessions button.resume span{color:var(--blue);font-weight:600}
+/* "⋯" só nos cartões com progresso: abre a folha com "Apagar progresso" */
+.sessions .card{position:relative;display:grid}
+.sessions .card > button[data-s]{padding-right:60px}
+.sessions button.more{position:absolute;top:0;right:0;bottom:0;width:52px;padding:0;justify-content:center;align-items:center;background:none;border:0;color:var(--steel);font-size:24px;font-weight:700;letter-spacing:1px}
+.sheet .row button.danger{background:var(--red);color:#fff;border-color:var(--red)}
 .q{margin-top:22px}
 .q > div:first-child{font-weight:600;margin-bottom:8px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -203,7 +208,8 @@ function home() {
     const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0;
     const tot = s.exercicios.reduce((a, e) => a + e.series, 0);
     const st = d && d.fim ? 'feito, toque para exportar' : n ? `continuar, ${n} de ${tot} séries` : s.duracao;
-    return `<button data-s="${s.id}" class="${n && !(d && d.fim) ? 'resume' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
+    const main = `<button data-s="${s.id}" class="${n && !(d && d.fim) ? 'resume' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
+    return d && (n || d.fim) ? `<div class="card">${main}<button class="more" data-m="${s.id}" aria-label="Opções do ${s.nome}">⋯</button></div>` : main;
   }).join('');
   app.innerHTML = `<div class="screen"><h1 class="h">Semana ${DATA.semana}</h1>
     <p class="sub">Escolha o treino de hoje.</p><div class="sessions">${rows}</div>
@@ -211,6 +217,7 @@ function home() {
     ${fila().length ? `<p class="sub" style="font-size:13px">${fila().length} treino(s) esperando internet para enviar.</p>` : ''}
     <p class="sub" style="font-size:13px">Fichas atualizadas em ${DATA.atualizado}.</p></div></div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openSession(b.dataset.s));
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => sessionMenu(b.dataset.m));
   $('#cfg').onclick = config; flush();
 }
 
@@ -385,6 +392,25 @@ function summary() {
   return L.join('\n');
 }
 
+/* ---------- apagar progresso (só deste celular; o que já foi enviado ao repositório fica) ---------- */
+function sessionMenu(id) {
+  const s = DATA.sessoes.find(x => x.id === id), d = load(id);
+  sheet(`<h2>${s.nome}</h2>
+    <p>Apaga as séries, notas e o pré-treino anotados neste celular, e tira da fila de envio. ${d && d.enviadoFim != null ? 'O que já foi enviado ao Arnold continua lá; se precisar corrigir, fale com ele.' : 'Nada deste treino foi enviado.'}</p>
+    <div class="row"><button id="x">Cancelar</button><button class="danger" id="wipe">Apagar progresso</button></div>`);
+  $('#x').onclick = () => sheetEl.innerHTML = '';
+  $('#wipe').onclick = () => wipe(id);
+}
+function wipe(id) {
+  const s = DATA.sessoes.find(x => x.id === id);
+  if (!confirm(`Apagar o progresso do ${s.nome}? As séries anotadas somem deste celular.`)) return;
+  clearInterval(tick); // nada mais pode salvar este treino depois de apagado
+  localStorage.removeItem(KEY(id));
+  setFila(fila().filter(x => !x.path.endsWith(`-${id}-s${DATA.semana}.json`)));
+  sheetEl.innerHTML = '';
+  if (sess && sess.id === id) toHome(); else home();
+}
+
 /* ---------- folhas ---------- */
 function sheet(html) {
   sheetEl.innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet">${html}</div></div>`;
@@ -443,12 +469,14 @@ function list() {
   sheet(`<h2>Exercícios</h2><div class="list">${sess.exercicios.map((e, i) =>
     `<button data-go="${i}" class="${i === S.i ? 'cur' : ''}">${e.nome}<span>${S.ex[i].skip ? 'pulado' : `${S.ex[i].sets.length} de ${e.series}`}</span></button>`).join('')}</div>
     <p class="sub" style="margin-top:12px;font-size:14px">Toque num exercício para ir para ele, por exemplo se o aparelho estiver ocupado.</p>
-    <div class="row"><button id="fin">Encerrar treino</button><button id="out">Sair para sessões</button></div>`);
+    <div class="row"><button id="fin">Encerrar treino</button><button id="out">Sair para sessões</button></div>
+    <div class="row" style="margin-top:28px"><button class="warn" id="wipe" style="background:none;border-color:transparent">Apagar progresso deste treino</button></div>`);
   sheetEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
     const i = +b.dataset.go; S.ex[i].skip = false; S.i = i; S.draft = draftFor(i); S.rest = null; S.overFrom = null; S.fase = 'set'; save(); render();
   });
   $('#fin').onclick = () => { if (confirm('Encerrar o treino e gerar o resumo?')) { S.fase = 'done'; S.fim = Date.now(); S.rest = null; save(); render(); } };
   $('#out').onclick = toHome;
+  $('#wipe').onclick = () => wipe(sess.id);
 }
 function bindTop() { const l = $('#list'); if (l) l.onclick = list; const b = $('#toHome'); if (b) b.onclick = toHome; drawClock(); }
 
