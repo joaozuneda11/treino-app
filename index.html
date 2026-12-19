@@ -115,6 +115,10 @@ h1.h{font-family:var(--cond);font-weight:700;font-size:44px;line-height:1;margin
 .sheet .row button.warn{color:var(--red)}
 .edit3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .edit3 label{font-size:13px;color:var(--steel)}
+.sync{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--paper);font-weight:600;display:flex;align-items:center;gap:10px}
+.sync i{width:10px;height:10px;border-radius:50%;background:var(--steel);flex:none}
+.sync.ok i{background:var(--green)}.sync.wait i{background:var(--yellow)}.sync.err i{background:var(--red)}
+.sync button{margin-left:auto;color:var(--blue);font-weight:600;min-height:44px}
 pre.out{white-space:pre-wrap;font:15px/1.5 var(--body);background:var(--paper);border-radius:14px;padding:14px;margin-top:14px;-webkit-user-select:text;user-select:text}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -128,6 +132,8 @@ const $ = s => document.querySelector(s);
 const app = $('#app'), sheetEl = $('#sheet');
 const KEY = id => `pe2:s${DATA.semana}:${id}`;
 let sess = null, S = null, tick = null, audio = null, wake = null;
+const REPO = 'joaozuneda11/treino-dados', TOKEN = 'pe2:token', FILA = 'pe2:fila';
+let syncState = { k: 'idle', msg: '' };
 
 const today = () => new Date().toLocaleDateString('sv-SE');
 const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -173,8 +179,11 @@ function home() {
   }).join('');
   app.innerHTML = `<div class="screen"><h1 class="h">Semana ${DATA.semana}</h1>
     <p class="sub">Escolha o treino de hoje.</p><div class="sessions">${rows}</div>
-    <p class="sub" style="margin-top:auto;padding-top:24px;font-size:13px">Fichas atualizadas em ${DATA.atualizado}. O que você anota fica neste celular até exportar.</p></div>`;
+    <div style="margin-top:auto;padding-top:24px"><button class="link" id="cfg">${localStorage.getItem(TOKEN) ? 'Envio automático ligado' : 'Ligar envio automático'}</button>
+    ${fila().length ? `<p class="sub" style="font-size:13px">${fila().length} treino(s) esperando internet para enviar.</p>` : ''}
+    <p class="sub" style="font-size:13px">Fichas atualizadas em ${DATA.atualizado}.</p></div></div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openSession(b.dataset.s));
+  $('#cfg').onclick = config; flush();
 }
 
 function openSession(id) {
@@ -296,15 +305,18 @@ function doneScreen() {
   clearInterval(tick);
   const t = summary();
   app.innerHTML = `<div class="screen">${topBar()}
-    <h1 class="h">Treino feito</h1><p class="sub">${Math.round((S.fim - S.inicio) / 60000)} minutos. Envie o resumo para o Arnold registrar.</p>
+    <h1 class="h">Treino feito</h1><p class="sub">${Math.round((S.fim - S.inicio) / 60000)} minutos.</p>
+    <div class="sync" id="sync"></div>
     <pre class="out" id="out">${esc(t)}</pre>
-    <div style="margin-top:auto;padding-top:16px"><button class="go" id="share">Enviar resumo</button>
+    <div style="margin-top:auto;padding-top:16px"><button class="go" id="share">Compartilhar resumo</button>
     <div class="minor"><button id="copy">Copiar</button><button id="reopen">Voltar ao treino</button><button id="home">Sessões</button></div></div></div>`;
   bindTop();
   $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) {} } else copy(t); };
   $('#copy').onclick = () => copy(t);
   $('#reopen').onclick = () => { S.fim = null; S.fase = 'set'; const k = nextIdx(); S.i = k ?? S.i; S.draft = draftFor(S.i); save(); render(); startTick(); };
   $('#home').onclick = home;
+  if (S.enviadoFim !== S.fim) { enqueue(); S.enviadoFim = S.fim; save(); }
+  drawSync(); flush();
 }
 
 function summary() {
@@ -369,6 +381,78 @@ function list() {
   $('#out').onclick = home;
 }
 function bindTop() { const l = $('#list'); if (l) l.onclick = list; drawClock(); }
+
+/* ---------- envio automático (repo privado no GitHub) ---------- */
+const fila = () => { try { return JSON.parse(localStorage.getItem(FILA)) || []; } catch (e) { return []; } };
+const setFila = f => localStorage.setItem(FILA, JSON.stringify(f));
+const b64 = s => btoa(unescape(encodeURIComponent(s)));
+function payload() {
+  return { versao: 1, semana: DATA.semana, bloco: DATA.bloco, treino: sess.id, nome: sess.nome, data: S.data,
+    inicio: new Date(S.inicio).toISOString(), fim: new Date(S.fim).toISOString(), duracao_min: Math.round((S.fim - S.inicio) / 60000),
+    sono_h: S.sono, lombar_antes: S.lombar, reduzida: S.reduzida,
+    exercicios: sess.exercicios.map((e, i) => ({ nome: e.nome, categoria: e.cat,
+      prescrito: { series: e.series, reps: e.reps, carga: e.carga, unidade: e.unidade, rir: e.rir },
+      executado: S.ex[i].sets, pulado: S.ex[i].skip, nota: S.ex[i].nota })),
+    resumo: summary() };
+}
+function enqueue() {
+  const path = `sessoes/${S.data}-${sess.id}-s${DATA.semana}.json`;
+  setFila(fila().filter(x => x.path !== path).concat([{ path, body: JSON.stringify(payload(), null, 2) }]));
+}
+async function gh(path, opt = {}) {
+  return fetch(`https://api.github.com/repos/${REPO}${path}`, { ...opt, headers: { Authorization: `Bearer ${localStorage.getItem(TOKEN)}`,
+    Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...(opt.headers || {}) } });
+}
+let flushing = false;
+async function flush() {
+  if (flushing || !fila().length) return drawSync();
+  if (!localStorage.getItem(TOKEN)) { syncState = { k: 'err', msg: 'Envio automático desligado' }; return drawSync(); }
+  if (!navigator.onLine) { syncState = { k: 'wait', msg: 'Sem internet. Envio quando a conexão voltar.' }; return drawSync(); }
+  flushing = true; syncState = { k: 'wait', msg: 'Enviando para o Arnold' }; drawSync();
+  try {
+    for (const item of fila()) {
+      const url = `/contents/${item.path}`;
+      let sha; const g = await gh(url); if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(g.status);
+      const r = await gh(url, { method: 'PUT', body: JSON.stringify({ message: `Treino ${item.path}`, content: b64(item.body), ...(sha ? { sha } : {}) }) });
+      if (!r.ok) throw new Error(r.status);
+      setFila(fila().filter(x => x.path !== item.path));
+    }
+    syncState = { k: 'ok', msg: 'Enviado. O Arnold registra e te responde.' };
+  } catch (e) {
+    const s = String(e.message);
+    syncState = { k: 'err', msg: s === '401' || s === '403' || s === '404' ? 'A chave de envio não funciona mais. Configure de novo na tela inicial.' : 'Não deu para enviar agora. Fica na fila e tento de novo.' };
+  }
+  flushing = false; drawSync();
+}
+function drawSync() {
+  const el = $('#sync'); if (!el) return;
+  const k = fila().length ? syncState.k : (syncState.k === 'idle' ? 'ok' : syncState.k);
+  const msg = syncState.msg || (fila().length ? 'Na fila para envio' : 'Enviado');
+  el.className = `sync ${k}`; el.innerHTML = `<i></i><span>${esc(msg)}</span>${k === 'ok' ? '' : '<button id="retry">' + (localStorage.getItem(TOKEN) ? 'Tentar de novo' : 'Ligar') + '</button>'}`;
+  const r = $('#retry'); if (r) r.onclick = () => localStorage.getItem(TOKEN) ? flush() : config();
+}
+function config() {
+  const has = !!localStorage.getItem(TOKEN);
+  sheet(`<h2>Envio automático</h2>
+    <p>Ao terminar o treino, o resultado vai direto para o Arnold. Para isso o app precisa de uma chave do GitHub que só consegue gravar no repositório de treinos. Ela fica guardada só neste celular.</p>
+    <input id="tk" placeholder="${has ? 'Chave salva. Cole outra para trocar' : 'Cole a chave aqui (github_pat_…)'}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p id="msg" class="sub"></p>
+    <div class="row">${has ? '<button class="warn" id="off">Desligar</button>' : '<button id="x">Cancelar</button>'}<button class="pri" id="ok">Testar e salvar</button></div>`);
+  const x = $('#x'); if (x) x.onclick = () => sheetEl.innerHTML = '';
+  const off = $('#off'); if (off) off.onclick = () => { localStorage.removeItem(TOKEN); render(); };
+  $('#ok').onclick = async () => {
+    const v = $('#tk').value.trim(); if (!v) return;
+    $('#msg').textContent = 'Testando…';
+    try {
+      const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${v}`, Accept: 'application/vnd.github+json' } });
+      const j = r.ok ? await r.json() : null;
+      if (!r.ok || !j.permissions || !j.permissions.push) throw new Error(r.status);
+      localStorage.setItem(TOKEN, v); $('#msg').textContent = 'Funcionou. Envio automático ligado.';
+      setTimeout(() => { render(); flush(); }, 700);
+    } catch (e) { $('#msg').textContent = 'Essa chave não tem acesso de escrita ao repositório treino-dados. Confira o passo "Repository access" e "Contents: Read and write".'; }
+  };
+}
+addEventListener('online', () => flush());
 
 /* ---------- tempo ---------- */
 function startTick() { clearInterval(tick); tick = setInterval(draw, 250); }
