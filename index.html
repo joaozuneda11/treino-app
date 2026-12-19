@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111418">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<title>Treino · Arnold</title>
+<style>
+:root{--bg:#111418;--card:#1b2027;--line:#2b323c;--tx:#e9edf2;--mut:#8b96a5;--ac:#4ade80;--warn:#fbbf24;--bad:#f87171;--sel:#2563eb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,system-ui,sans-serif;padding:0 0 calc(110px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center}
+header h1{font-size:17px;margin:0;flex:1}
+.clock{font-variant-numeric:tabular-nums;color:var(--mut);font-size:14px}
+main{padding:12px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px}
+button.pri{background:var(--ac);color:#06210f;border:0;font-weight:700}
+button.ghost{background:transparent}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tabs button{padding:18px 10px;font-size:18px;font-weight:700}
+.tabs small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.card.done{opacity:.6}
+.ex-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ex-h h2{font-size:17px;margin:0 0 2px}
+.pres{color:var(--mut);font-size:14px}
+.pres b{color:var(--tx)}
+details{margin:8px 0 4px;font-size:14px;color:var(--mut)}
+details summary{cursor:pointer;color:var(--tx)}
+details p{margin:6px 0}
+.set{border-top:1px solid var(--line);padding:10px 0 4px}
+.set-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sn{width:26px;height:26px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.set.ok .sn{background:var(--ac);color:#06210f}
+.step{display:flex;align-items:center;flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.step button{border:0;background:transparent;min-width:44px;font-size:22px;padding:6px}
+.step input{width:100%;min-width:0;text-align:center;background:transparent;border:0;color:var(--tx);font:700 20px/1 -apple-system,system-ui;padding:8px 0}
+.step label{font-size:11px;color:var(--mut);display:block;text-align:center;margin-top:-2px}
+.stepw{flex:1;text-align:center}
+.rir{display:flex;gap:6px;align-items:center}
+.rir span{font-size:13px;color:var(--mut);margin-right:2px}
+.rir button{flex:1;padding:8px 0;min-height:40px;border-radius:10px;font-weight:700}
+.rir button.on{background:var(--sel);border-color:var(--sel)}
+.chk{min-width:56px;font-size:20px}
+.set.ok .chk{background:var(--ac);color:#06210f;border:0}
+.row{display:flex;gap:8px;margin-top:8px}
+.row>*{flex:1}
+textarea,input.t{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--mut)}
+#timer{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0b0e11;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
+#timer .big{font:800 34px/1 -apple-system,system-ui;font-variant-numeric:tabular-nums;min-width:96px}
+#timer .lbl{flex:1;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#timer.run .big{color:var(--warn)}
+#timer.end{background:#0f2a18}
+#timer.end .big{color:var(--ac)}
+#timer button{padding:8px 10px;min-height:44px}
+.hide{display:none!important}
+pre.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:14px}
+.mut{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><h1 id="title">Treino</h1><span class="clock" id="elapsed"></span><button class="ghost hide" id="backBtn">Sessões</button></header>
+<main id="app"></main>
+<div id="timer" class="hide">
+  <div class="big" id="tLeft">0:00</div>
+  <div class="lbl" id="tLbl">Descanso</div>
+  <button id="tMinus">−15</button><button id="tPlus">+15</button><button id="tStop">✕</button>
+</div>
+<script>
+const DATA = {"semana": 9, "bloco": "b01-oito-categorias", "atualizado": "2026-12-19", "checklist": "Sono ≥ 6 h e lombar ≤ 1 → normal. Sono < 6 h por 2–3 noites, lombar 3–4 ou cansaço claro → reduzida. Sinal de alerta (irradiação, formigamento, fraqueza na perna) ou panturrilha com inchaço/calor → não treine.", "sessoes": [{"id": "upper-a", "nome": "Upper A", "duracao": "60–65 min", "reduzida": "Supino 3 × 6–8 com 80, remada 3 × 8–12 com 20, desenvolvimento 2 × 8–12 com 14, barra fixa 3 × 5, dead bug 2 × 10. RIR 4.", "exercicios": [{"nome": "Supino reto (barra)", "cat": "empurrar-horizontal", "series": 4, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 150, "criterio": "Mantém 85 (semana 8: 8, 8, 8, 6 RIR 1). 4 × 8 com RIR ≥ 2 em duas sessões seguidas → 90. 1ª série abaixo de 6 → termine com 80.", "aquecimento": "30×8 · 45×5 · 60×3 · 75×2", "alternativa": "Supino com halteres"}, {"nome": "Remada halteres, peito apoiado", "cat": "puxar-horizontal", "series": 4, "reps": "8–12", "carga": 22, "unidade": "kg/halter", "passo": 2, "rir": "2 (0–1 na última)", "descanso": 105, "criterio": "Mantém 22 (fez 12, 12, 10, 8). 12 nas 4 → 24. 1ª série abaixo de 8 → 20.", "aquecimento": "14/halter × 8", "alternativa": "Máquina com apoio no peito"}, {"nome": "Desenvolvimento sentado (halteres)", "cat": "empurrar-vertical", "series": 3, "reps": "8–12", "carga": 16, "unidade": "kg/halter", "passo": 2, "rir": "2–3", "descanso": 105, "criterio": "Mantém 16 (fez 12, 12, 10). 3 × 12 com RIR ≥ 2 → 18.", "aquecimento": "12/halter × 8", "alternativa": "Máquina de desenvolvimento"}, {"nome": "Barra fixa supinada", "cat": "puxar-vertical", "series": 4, "reps": "7", "carga": null, "unidade": "PC", "passo": 0, "rir": "2 nas 3 primeiras, 1 na última", "descanso": 180, "criterio": "Fez 7, 7, 6, 3. Descanso 3 min e folga de 2 nas primeiras para a 4ª não desabar. Meta: nenhuma série abaixo de 5. 4 × 7 → meta 4 × 8.", "aquecimento": "3 reps", "alternativa": "Puxada alta supinada"}, {"nome": "Dead bug", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "3 s de pausa estendido. Primeiro a sair se faltar tempo.", "aquecimento": "", "alternativa": ""}]}, {"id": "lower-a", "nome": "Lower A", "duracao": "60–70 min", "reduzida": "Agachamento 2 × 8 com 80 (RIR 4), RDL 2 × 8 com 55, leg press 45° 2 × 10–12 com 100, flexora 2 × 10–12 com 45, dead bug 2 × 10.", "exercicios": [{"nome": "Agachamento livre, barra alta", "cat": "agachamento-joelho", "series": 3, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 180, "criterio": "Sobe para 85 (semana 8: 3 × 8 RIR 2, lombar 0). 1ª série com RIR abaixo de 2 → faça as outras com 80. Dor > 3/10: pare e troque por goblet.", "aquecimento": "25×8 · 40×5 · 55×3 · 70×2 · 80×1", "alternativa": "Goblet com halter de 30"}, {"nome": "RDL (barra)", "cat": "dobradica-quadril", "series": 3, "reps": "8", "carga": 60, "unidade": "kg", "passo": 5, "rir": "3 (teto)", "descanso": 120, "criterio": "Sobe para 60 (posterior resolvida). Pare em 8 mesmo com folga. Lombar 2/10 → volta a 55; 3/10 → troque por elevação pélvica.", "aquecimento": "30×8 · 45×3", "alternativa": "Elevação pélvica com barra"}, {"nome": "Leg press 45°, pés altos", "cat": "agachamento-quadril", "series": 3, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "2–3", "descanso": 120, "criterio": "Sobe para 110 (fez 3 × 12 RIR 2 com 100). Conte as anilhas antes da 1ª série.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Leg press horizontal com pés altos"}, {"nome": "Flexora do Lower A", "cat": "flexao-joelho", "series": 3, "reps": "10–12", "carga": 50, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 90, "criterio": "Mantém 50 (fez 3 × 12 RIR 2). 3 × 12 com RIR ≥ 2 de novo → 55. Anote qual máquina (cadeira ou mesa). Lombar 2/10: pare em 2 séries.", "aquecimento": "metade da carga × 12", "alternativa": "A outra flexora"}, {"nome": "Dead bug", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "3 s de pausa estendido.", "aquecimento": "", "alternativa": ""}]}, {"id": "upper-b", "nome": "Upper B", "duracao": "55–65 min", "reduzida": "Desenvolvimento 3 × 5 com 40, supino inclinado 2 × 8–10 com 60, puxada 2 × 10–12, serrote 2 × 10–12 com 18, dead bug 2 × 10. RIR 4.", "exercicios": [{"nome": "Desenvolvimento em pé (barra)", "cat": "empurrar-vertical", "series": 4, "reps": "5–7", "carga": 45, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 150, "criterio": "Mantém 45 (semana 8: 4 × 7 RIR 3+, 1ª de duas). Repetindo 4 × 7 com RIR ≥ 2 → 50. 1ª série abaixo de 5 → termine com 40.", "aquecimento": "20×8 · 30×5 · 35×3 · 40×1", "alternativa": "Sentado com halteres ou máquina"}, {"nome": "Supino inclinado ~30° (barra)", "cat": "empurrar-horizontal", "series": 3, "reps": "8–10", "carga": 65, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 120, "criterio": "Sobe para 65 (fez 3 × 10 RIR 2 com 60). 1ª série abaixo de 8 → volte a 60.", "aquecimento": "30×8 · 45×5 · 55×2", "alternativa": "Halteres no mesmo ângulo"}, {"nome": "Puxada alta, pegada neutra", "cat": "puxar-vertical", "series": 3, "reps": "10–12", "carga": 45, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 90, "criterio": "Mantém 45 (fez 10, 12, 12). 3 × 12 com RIR ≥ 2 → um degrau.", "aquecimento": "leve × 10", "alternativa": "Barra fixa pronada 4 × 4–5"}, {"nome": "Remada serrote", "cat": "puxar-horizontal", "series": 3, "reps": "10–12/lado", "carga": 20, "unidade": "kg/halter", "passo": 2, "rir": "2–3", "descanso": 90, "criterio": "Mantém 20 (fez 8, 10, 10). 3 × 12 → 22. Lombar reclamar → polia baixa sentada.", "aquecimento": "14 × 8", "alternativa": "Remada na polia baixa sentada"}, {"nome": "Dead bug", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "3 s de pausa estendido.", "aquecimento": "", "alternativa": ""}]}, {"id": "lower-b", "nome": "Lower B", "duracao": "55–65 min", "reduzida": "Leg press horizontal 2 × 10–12 com 110, elevação pélvica 2 × 8–10 com 40, step-up 1 × 8/perna com 12, mesa flexora 2 × 10–12 com 20, dead bug 2 × 10. RIR 4.", "exercicios": [{"nome": "Leg press horizontal, pés baixos", "cat": "agachamento-joelho", "series": 3, "reps": "10–12", "carga": 125, "unidade": "kg", "passo": 10, "rir": "2–3", "descanso": 120, "criterio": "Mantém 125 com 3 séries (semana 8: 12, 12, 12 RIR 2). 3 × 12 com RIR ≥ 2 de novo → 135. Anote o total de anilhas.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Búlgaro de passada curta"}, {"nome": "Elevação pélvica (barra)", "cat": "dobradica-quadril", "series": 3, "reps": "8–10", "carga": 50, "unidade": "kg", "passo": 10, "rir": "2–3", "descanso": 120, "criterio": "Sobe para 50 (fez 40 × 10, 10 RIR 4). Sobrando mais de 4 reps na 1ª → 60 nas outras. Dor lombar > 3/10: pare.", "aquecimento": "barra × 10 · 40 × 5", "alternativa": "Ponte de glúteo no chão com barra"}, {"nome": "Step-up caixa alta (halteres)", "cat": "agachamento-quadril", "series": 3, "reps": "8–10/perna", "carga": 12, "unidade": "kg/halter", "passo": 2, "rir": "2–3", "descanso": 90, "criterio": "Mantém 12 (semana 8: RIR 0 real). Objetivo: 3 × 8–10 com 2–3 de folga. Sem impulso da perna de trás.", "aquecimento": "peso corporal × 6/perna", "alternativa": "Leg press 45° unilateral, pés altos"}, {"nome": "Mesa flexora unilateral", "cat": "flexao-joelho", "series": 3, "reps": "10–12/perna", "carga": 22.5, "unidade": "kg/perna", "passo": 2.5, "rir": "2–3", "descanso": 90, "criterio": "Volta a 22,5 (fez 20 × 3 × 12 RIR 2). 3 × 12 com RIR ≥ 2 → 25.", "aquecimento": "metade × 12", "alternativa": "Ponte de glúteo 3 × 12"}, {"nome": "Dead bug", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "3 s de pausa estendido.", "aquecimento": "", "alternativa": ""}]}]};
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const KEY = id => `pe-treino:s${DATA.semana}:${id}`;
+let cur = null, st = null, tick = null, audio = null, wake = null;
+
+const fmtKg = (v, u) => v == null || v === '' ? 'PC' : `${String(v).replace('.', ',')} ${u}`;
+const mmss = s => `${Math.floor(s/60)}:${String(Math.max(0,Math.floor(s%60))).padStart(2,'0')}`;
+const topReps = r => { const n = (r.match(/\d+/g) || []).map(Number); return n.length ? n[n.length-1] : 10; };
+const today = () => new Date().toLocaleDateString('sv-SE');
+
+function load(id){ try{ return JSON.parse(localStorage.getItem(KEY(id))) }catch(e){ return null } }
+function save(){ if(cur) localStorage.setItem(KEY(cur.id), JSON.stringify(st)); }
+
+function fresh(s){
+  return { data: today(), inicio: null, fim: null, sono: '', lombar: '', reduzida: false, timer: null,
+    ex: s.exercicios.map(e => ({ nota: '', series: Array.from({length: e.series}, () => ({ carga: e.carga, reps: null, rir: null, ok: false })) })) };
+}
+
+function home(){
+  cur = null; st = null; $('#title').textContent = `Semana ${DATA.semana}`; $('#backBtn').classList.add('hide'); $('#elapsed').textContent = '';
+  app.innerHTML = `<div class="tabs">${DATA.sessoes.map(s => { const d = load(s.id); const n = d ? d.ex.flatMap(x=>x.series).filter(x=>x.ok).length : 0;
+    return `<button data-s="${s.id}">${s.nome}<small>${d && d.fim ? '✓ concluída' : n ? n + ' séries feitas' : s.duracao}</small></button>`; }).join('')}</div>
+    <p class="mut">Bloco ${DATA.bloco} · ficha de ${DATA.atualizado}. Os dados ficam só neste celular até você exportar.</p>`;
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => open(b.dataset.s));
+}
+
+function open(id){
+  cur = DATA.sessoes.find(s => s.id === id); st = load(id) || fresh(cur);
+  if(!st.inicio){ st.inicio = Date.now(); save(); }
+  $('#title').textContent = `${cur.nome} · S${DATA.semana}`; $('#backBtn').classList.remove('hide');
+  render(); keepAwake(); if(st.timer) runTimer();
+}
+
+function render(){
+  const s = cur;
+  app.innerHTML = `
+  <div class="card">
+    <div class="pre">
+      <label class="mut">Data<input class="t" type="date" id="fData" value="${st.data}"></label>
+      <label class="mut">Sono (h)<input class="t" inputmode="decimal" id="fSono" value="${st.sono}" placeholder="7"></label>
+      <label class="mut">Lombar antes (0–10)<input class="t" inputmode="numeric" id="fLomb" value="${st.lombar}" placeholder="0"></label>
+      <label class="mut" style="display:flex;align-items:end;gap:8px"><input type="checkbox" id="fRed" ${st.reduzida?'checked':''} style="width:24px;height:24px"> Versão reduzida</label>
+    </div>
+    <details><summary>Checklist e versão reduzida</summary><p>${DATA.checklist}</p><p><b>Reduzida:</b> ${s.reduzida}</p></details>
+  </div>
+  ${s.exercicios.map((e, i) => exCard(e, i)).join('')}
+  <div class="card"><button class="pri" id="finish" style="width:100%">Finalizar e exportar</button>
+  <div class="row"><button id="reset" class="ghost">Zerar sessão</button></div></div>`;
+  $('#fData').onchange = ev => { st.data = ev.target.value; save(); };
+  $('#fSono').oninput = ev => { st.sono = ev.target.value; save(); };
+  $('#fLomb').oninput = ev => { st.lombar = ev.target.value; save(); };
+  $('#fRed').onchange = ev => { st.reduzida = ev.target.checked; save(); };
+  $('#finish').onclick = finish;
+  $('#reset').onclick = () => { if(confirm('Apagar tudo que foi anotado nesta sessão?')){ localStorage.removeItem(KEY(cur.id)); stopTimer(); open(cur.id); } };
+  bind();
+}
+
+function exCard(e, i){
+  const x = st.ex[i]; const done = x.series.length && x.series.every(z => z.ok);
+  return `<div class="card ${done?'done':''}" id="ex${i}">
+    <div class="ex-h"><div><h2>${e.nome}</h2>
+      <div class="pres"><b>${e.series} × ${e.reps}</b> · <b>${fmtKg(e.carga, e.unidade)}</b> · RIR ${e.rir} · ${mmss(e.descanso)}</div></div>
+      <span class="pill">${e.cat}</span></div>
+    <details><summary>Critério${e.aquecimento ? ', aquecimento' : ''}${e.alternativa ? ', alternativa' : ''}</summary>
+      <p>${e.criterio}</p>${e.aquecimento ? `<p><b>Aquecimento:</b> ${e.aquecimento}</p>` : ''}${e.alternativa ? `<p><b>Se doer:</b> ${e.alternativa}</p>` : ''}</details>
+    ${x.series.map((z, j) => setRow(e, i, z, j)).join('')}
+    <div class="row"><button data-add="${i}">+ série</button><button data-del="${i}" class="ghost">− série</button></div>
+    <div class="row"><textarea rows="1" data-nota="${i}" placeholder="Nota (dor, máquina, técnica…)">${x.nota}</textarea></div>
+  </div>`;
+}
+
+function setRow(e, i, z, j){
+  const repsVal = z.reps ?? '';
+  const ph = j > 0 && st.ex[i].series[j-1].reps != null ? st.ex[i].series[j-1].reps : topReps(e.reps);
+  return `<div class="set ${z.ok?'ok':''}" data-i="${i}" data-j="${j}">
+    <div class="set-top"><div class="sn">${j+1}</div>
+      ${e.passo ? `<div class="stepw"><div class="step"><button data-k="carga" data-d="-1">−</button><input inputmode="decimal" data-f="carga" value="${z.carga ?? ''}"><button data-k="carga" data-d="1">+</button></div><label>${e.unidade}</label></div>` : ''}
+      <div class="stepw"><div class="step"><button data-k="reps" data-d="-1">−</button><input inputmode="numeric" data-f="reps" value="${repsVal}" placeholder="${ph}"><button data-k="reps" data-d="1">+</button></div><label>reps</label></div>
+    </div>
+    <div class="rir"><span>RIR</span>${[0,1,2,3,4,5].map(r => `<button data-rir="${r}" class="${z.rir===r?'on':''}">${r}${r===5?'+':''}</button>`).join('')}
+      <button class="chk" data-ok>${z.ok ? '✓' : '○'}</button></div>
+  </div>`;
+}
+
+function bind(){
+  app.querySelectorAll('.set').forEach(el => {
+    const i = +el.dataset.i, j = +el.dataset.j, e = cur.exercicios[i], z = st.ex[i].series[j];
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k, d = +b.dataset.d, inp = el.querySelector(`[data-f="${k}"]`);
+      let v = parseFloat(String(inp.value || inp.placeholder).replace(',', '.')) || 0;
+      v = k === 'carga' ? Math.max(0, +(v + d * e.passo).toFixed(2)) : Math.max(0, v + d);
+      inp.value = v; z[k] = v; save();
+    });
+    el.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
+      const v = parseFloat(inp.value.replace(',', '.')); z[inp.dataset.f] = isNaN(v) ? null : v; save();
+    });
+    el.querySelectorAll('[data-rir]').forEach(b => b.onclick = () => {
+      const r = +b.dataset.rir; z.rir = z.rir === r ? null : r; save();
+      el.querySelectorAll('[data-rir]').forEach(x => x.classList.toggle('on', +x.dataset.rir === z.rir));
+    });
+    el.querySelector('[data-ok]').onclick = () => {
+      unlockAudio();
+      if(!z.ok && z.reps == null){ const inp = el.querySelector('[data-f="reps"]'); z.reps = +inp.placeholder; }
+      z.ok = !z.ok; save();
+      if(z.ok){
+        const last = st.ex[i].series.every(s => s.ok);
+        const nextEx = cur.exercicios[i + 1];
+        startTimer(e.descanso, last ? (nextEx ? `Próximo: ${nextEx.nome}` : 'Último exercício feito') : `${e.nome} · série ${j + 2}`);
+        if(navigator.vibrate) navigator.vibrate(30);
+      }
+      const y = scrollY; render(); scrollTo(0, y);
+    };
+  });
+  app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.add, arr = st.ex[i].series, prev = arr[arr.length - 1];
+    arr.push({ carga: prev ? prev.carga : cur.exercicios[i].carga, reps: null, rir: null, ok: false }); save(); const y = scrollY; render(); scrollTo(0, y);
+  });
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const arr = st.ex[+b.dataset.del].series; if(arr.length && !arr[arr.length - 1].ok){ arr.pop(); save(); const y = scrollY; render(); scrollTo(0, y); }
+  });
+  app.querySelectorAll('[data-nota]').forEach(t => t.oninput = () => { st.ex[+t.dataset.nota].nota = t.value; save(); });
+}
+
+/* ---------- timer ---------- */
+function startTimer(sec, lbl){ st.timer = { fim: Date.now() + sec * 1000, lbl, beeped: false }; save(); runTimer(); }
+function runTimer(){
+  const t = $('#timer'); t.classList.remove('hide');
+  clearInterval(tick); tick = setInterval(draw, 250); draw();
+}
+function draw(){
+  if(!st || !st.timer) return;
+  const left = (st.timer.fim - Date.now()) / 1000, t = $('#timer');
+  $('#tLeft').textContent = left > 0 ? mmss(Math.ceil(left)) : '+' + mmss(-left);
+  $('#tLbl').textContent = left > 0 ? st.timer.lbl : 'Bora · ' + st.timer.lbl;
+  t.classList.toggle('run', left > 0); t.classList.toggle('end', left <= 0);
+  if(left <= 0 && !st.timer.beeped){ st.timer.beeped = true; save(); alarm(); }
+}
+function stopTimer(){ clearInterval(tick); if(st){ st.timer = null; save(); } $('#timer').classList.add('hide'); }
+$('#tMinus').onclick = () => { st.timer.fim -= 15000; st.timer.beeped = false; save(); draw(); };
+$('#tPlus').onclick = () => { st.timer.fim += 15000; st.timer.beeped = false; save(); draw(); };
+$('#tStop').onclick = stopTimer;
+function unlockAudio(){ try{ audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if(audio.state === 'suspended') audio.resume(); }catch(e){} }
+function alarm(){
+  if(navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+  if(!audio) return;
+  [0, .35, .7].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(.0001, audio.currentTime + d); g.gain.exponentialRampToValueAtTime(.4, audio.currentTime + d + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d + .25); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .3); });
+}
+async function keepAwake(){ try{ if('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } }catch(e){} }
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && cur){ keepAwake(); draw(); } });
+setInterval(() => { if(st && st.inicio) $('#elapsed').textContent = mmss((Date.now() - st.inicio) / 1000).replace(/^(\d+):/, (m, h) => h >= 60 ? `${Math.floor(h/60)}h${String(h%60).padStart(2,'0')}:` : m); }, 1000);
+
+/* ---------- export ---------- */
+function texto(){
+  const min = Math.round(((st.fim || Date.now()) - st.inicio) / 60000);
+  const L = [`${cur.nome} · semana ${DATA.semana} · ${st.data} · ${min} min${st.reduzida ? ' · versão reduzida' : ''}`,
+    `Antes: sono ${st.sono || 'não informado'} h · lombar ${st.lombar || 'não informado'}`];
+  cur.exercicios.forEach((e, i) => {
+    const x = st.ex[i], feitas = x.series.filter(z => z.ok);
+    const sets = feitas.map(z => `${e.passo ? String(z.carga).replace('.', ',') + '×' : ''}${z.reps}${z.rir != null ? ' @' + z.rir : ''}`).join(', ');
+    L.push(`${e.nome} (${fmtKg(e.carga, e.unidade)} prescrito): ${feitas.length ? sets : 'não feito'}${x.nota ? ' · ' + x.nota : ''}`);
+  });
+  return L.join('\n');
+}
+function finish(){
+  st.fim = st.fim || Date.now(); save(); stopTimer();
+  const t = texto();
+  app.innerHTML = `<div class="card"><h2 style="margin-top:0">Resumo</h2><pre class="out" id="out">${t.replace(/</g, '&lt;')}</pre>
+    <div class="row"><button class="pri" id="share">Enviar</button><button id="copy">Copiar</button></div>
+    <p class="mut">Cole no chat com o Arnold para registrar. Formato: carga×reps @RIR.</p>
+    <div class="row"><button class="ghost" id="edit">Voltar e corrigir</button><button class="ghost" id="home">Sessões</button></div></div>`;
+  $('#share').onclick = async () => { if(navigator.share){ try{ await navigator.share({ text: t }); }catch(e){} } else copy(t); };
+  $('#copy').onclick = () => copy(t);
+  $('#edit').onclick = () => { st.fim = null; save(); render(); };
+  $('#home').onclick = home;
+}
+async function copy(t){ try{ await navigator.clipboard.writeText(t); $('#copy').textContent = 'Copiado ✓'; }catch(e){ const r = document.createRange(); r.selectNode($('#out')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); $('#copy').textContent = 'Copiado ✓'; } }
+
+$('#backBtn').onclick = () => { stopTimerSilently(); home(); };
+function stopTimerSilently(){ clearInterval(tick); $('#timer').classList.add('hide'); }
+home();
+</script>
+</body>
+</html>
