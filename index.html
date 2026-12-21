@@ -95,6 +95,8 @@ h1.h{font-family:var(--cond);font-weight:700;font-size:44px;line-height:1;margin
 .sessions button span{color:var(--steel);font-size:14px;margin-left:auto;text-align:right}
 .sessions button.resume{border-color:var(--blue)}
 .sessions button.resume span{color:var(--blue);font-weight:600}
+.sessions button.feito span{color:var(--green);font-weight:600}
+.sessions button.feito b::after{content:"✓";color:var(--green);font-size:24px;margin-left:8px}
 /* "⋯" só nos cartões com progresso: abre a folha com "Apagar progresso" */
 .sessions .card{position:relative;display:grid}
 .sessions .card > button[data-s]{padding-right:60px}
@@ -156,6 +158,7 @@ const topReps = r => { const n = (String(r).match(/\d+/g) || []).map(Number); re
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const load = id => { try { return JSON.parse(localStorage.getItem(KEY(id))); } catch (e) { return null; } };
 const save = () => sess && localStorage.setItem(KEY(sess.id), JSON.stringify(S));
+const ddmm = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '';
 const E = i => sess.exercicios[i ?? S.i];
 const unitLbl = u => ({ 'kg': 'kg, com a barra', 'kg/halter': 'kg por halter', 'kg/perna': 'kg por perna' }[u] || u);
 const per = e => /lado|perna/.test(e.reps) ? (/perna/.test(e.reps) ? ' por perna' : ' por lado') : '';
@@ -204,17 +207,27 @@ addEventListener('popstate', () => {
 function home() {
   sess = null; S = null; clearInterval(tick);
   if (location.hash) history.replaceState(null, '', BASE);
+  drawHome();
+  pullRemote().then(mudou => { if (mudou && !sess) drawHome(); });
+}
+function drawHome() {
+  const rem = remoto().itens || {};
   const rows = DATA.sessoes.map(s => {
-    const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0;
-    const tot = s.exercicios.reduce((a, e) => a + e.series, 0);
-    const st = d && d.fim ? 'feito, toque para exportar' : n ? `continuar, ${n} de ${tot} séries` : s.duracao;
-    const main = `<button data-s="${s.id}" class="${n && !(d && d.fim) ? 'resume' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
+    const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0, r = rem[s.id];
+    const tot = sessFor(s, d).exercicios.reduce((a, e) => a + e.series, 0);
+    // o repositório vale para "concluído"; progresso local não enviado continua como "continuar"
+    const andando = d && !d.fim && n, feito = !andando && r && !(d && d.fim && d.enviadoFim == null);
+    const st = andando ? `${r ? 'editando' : 'continuar'}, ${n} de ${tot} séries` : feito ? `concluído ${ddmm(r.data)}`
+      : d && d.fim ? 'feito, toque para exportar' : s.duracao;
+    const main = `<button data-s="${s.id}" class="${andando ? 'resume' : feito ? 'feito' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
     return d && (n || d.fim) ? `<div class="card">${main}<button class="more" data-m="${s.id}" aria-label="Opções do ${s.nome}">⋯</button></div>` : main;
   }).join('');
   app.innerHTML = `<div class="screen"><h1 class="h">Semana ${DATA.semana}</h1>
     <p class="sub">Escolha o treino de hoje.</p><div class="sessions">${rows}</div>
     <div style="margin-top:auto;padding-top:24px"><button class="link" id="cfg">${localStorage.getItem(TOKEN) ? 'Envio automático ligado' : 'Ligar envio automático'}</button>
     ${fila().length ? `<p class="sub" style="font-size:13px">${fila().length} treino(s) esperando internet para enviar.</p>` : ''}
+    ${!localStorage.getItem(TOKEN) ? '<p class="sub" style="font-size:13px">Ligue o envio automático para ver aqui os treinos já registrados na semana.</p>'
+      : remErro ? `<p class="sub" style="font-size:13px">Sem acesso ao GitHub agora${remoto().em ? `; concluídos da consulta de ${ddmm(remoto().em.slice(0, 10))} às ${hhmm(remoto().em)}` : ''}.</p>` : ''}
     <p class="sub" style="font-size:13px">Fichas atualizadas em ${DATA.atualizado}.</p></div></div>`;
   app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openSession(b.dataset.s));
   app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => sessionMenu(b.dataset.m));
@@ -223,7 +236,13 @@ function home() {
 
 function openSession(id, push = true) {
   if (push) history.pushState({ v: 's', id }, '', `#s=${id}`);
-  sess = DATA.sessoes.find(s => s.id === id); S = load(id) || fresh(sess);
+  const base = DATA.sessoes.find(s => s.id === id), r = (remoto().itens || {})[id];
+  let st = load(id);
+  if (r && !localManda(st, id)) {
+    const rs = fromRemote(base, r.p);
+    if (!st || st.fim !== rs.fim || snapOf(st) !== snapOf(rs)) { st = rs; localStorage.setItem(KEY(id), JSON.stringify(st)); }
+  }
+  sess = sessFor(base, st); S = st || fresh(sess);
   render(); keepAwake(); startTick();
 }
 
@@ -340,9 +359,11 @@ function endRest(natural) {
 
 function doneScreen() {
   clearInterval(tick);
+  // correção de treino de outro dia: a duração é a do treino, não a do tempo até a correção
+  if (S.enviadoFim != null && S.data !== today() && S.fim !== S.enviadoFim) { S.fim = S.enviadoFim; save(); }
   const t = summary();
   app.innerHTML = `<div class="screen">${topBar()}
-    <h1 class="h">Treino feito</h1><p class="sub">${Math.round((S.fim - S.inicio) / 60000)} minutos.</p>
+    <h1 class="h">Treino feito</h1><p class="sub">${S.data !== today() ? `Em ${ddmm(S.data)}, ` : ''}${Math.round((S.fim - S.inicio) / 60000)} minutos. Para corrigir, toque em Voltar ao treino.</p>
     <div class="sync" id="sync"></div>
     <pre class="out" id="out">${esc(t)}</pre>
     <div style="margin-top:auto;padding-top:16px"><button class="go" id="fim">Pronto<small>Voltar às sessões</small></button>
@@ -358,7 +379,7 @@ function doneScreen() {
 }
 
 /* envio repetido: só com confirmação */
-const snap = () => JSON.stringify(S.ex.map(x => [x.sets, x.skip, x.nota]));
+const snap = () => snapOf(S);
 const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 function confirmResend() {
   const mudou = S.enviadoSnap !== snap();
@@ -390,6 +411,61 @@ function summary() {
     L.push(`${e.nome} (prescrito ${e.carga != null ? kg(e.carga) + ' ' + e.unidade : 'PC'}): ${sets || 'não feito'}${x.nota ? '. Nota: ' + x.nota : ''}`);
   });
   return L.join('\n');
+}
+
+/* ---------- concluídos da semana: lidos do repo privado com a chave do celular ----------
+   Cache em localStorage (pe2:remoto:s{semana}) para funcionar sem internet. Nada disso vai para o HTML publicado. */
+const REM = `pe2:remoto:s${DATA.semana}`;
+const remoto = () => { try { return JSON.parse(localStorage.getItem(REM)) || {}; } catch (e) { return {}; } };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const snapOf = st => JSON.stringify(st.ex.map(x => [x.sets, x.skip, x.nota]));
+// treino concluído: os exercícios são os do que foi enviado (a ficha pode ter mudado depois)
+const sessFor = (base, st) => st && st.exs ? { ...base, exercicios: st.exs } : base;
+// local manda quando há algo deste aparelho ainda não refletido no repo
+function localManda(st, id) {
+  if (!st) return false;
+  if (fila().some(x => x.path.endsWith(`-${id}-s${DATA.semana}.json`))) return true;
+  if (!st.fim) return !!st.inicio;
+  return st.enviadoFim == null || st.enviadoFim !== st.fim || st.enviadoSnap !== snapOf(st);
+}
+function fromRemote(base, p) {
+  const exs = p.exercicios.map(x => {
+    const f = base.exercicios.find(e => e.nome === x.nome) || {}, pr = x.prescrito || {};
+    return { ...f, nome: x.nome, cat: x.categoria ?? f.cat, series: pr.series ?? f.series ?? 3, reps: pr.reps ?? f.reps ?? '',
+      carga: pr.carga ?? null, unidade: pr.unidade ?? f.unidade ?? 'PC', rir: pr.rir ?? f.rir ?? '—',
+      passo: f.passo ?? (pr.carga == null ? 0 : pr.unidade === 'kg' ? 2.5 : 1), descanso: f.descanso ?? 90, criterio: f.criterio ?? '' };
+  });
+  const st = { v: 2, data: p.data, inicio: Date.parse(p.inicio), fim: Date.parse(p.fim), sono: p.sono_h, lombar: p.lombar_antes,
+    reduzida: !!p.reduzida, fase: 'done', i: 0, rest: null, overFrom: null, draft: null, exs,
+    ex: p.exercicios.map(x => ({ nota: x.nota || '', skip: !!x.pulado,
+      sets: (x.executado || []).map(z => ({ carga: z.carga ?? null, reps: z.reps, rir: z.rir ?? null })) })) };
+  st.enviadoFim = st.fim; st.enviadoSnap = snapOf(st);
+  return st;
+}
+function guardaRemoto(id, item) {
+  const c = remoto(); c.itens = c.itens || {}; c.itens[id] = item; localStorage.setItem(REM, JSON.stringify(c));
+}
+let puxando = false, remErro = false;
+async function pullRemote() {
+  if (puxando || !localStorage.getItem(TOKEN) || !navigator.onLine) return false;
+  puxando = true;
+  const antes = localStorage.getItem(REM), velho = remoto().itens || {}, itens = {};
+  try {
+    const g = await gh('/contents/sessoes');
+    if (!g.ok && g.status !== 404) throw new Error(g.status);
+    const re = new RegExp(`^(\\d{4}-\\d{2}-\\d{2})-(.+)-s${DATA.semana}\\.json$`);
+    for (const f of g.ok ? await g.json() : []) {
+      const m = f.name.match(re); if (!m || !DATA.sessoes.some(s => s.id === m[2])) continue;
+      if (itens[m[2]] && itens[m[2]].data > m[1]) continue; // dois no mesmo treino: vale o mais recente
+      let p = velho[m[2]] && velho[m[2]].sha === f.sha ? velho[m[2]].p : null;
+      if (!p) { const r = await gh(`/contents/${f.path}`); if (!r.ok) throw new Error(r.status); p = JSON.parse(unb64((await r.json()).content)); }
+      itens[m[2]] = { sha: f.sha, data: m[1], path: f.path, p };
+    }
+    localStorage.setItem(REM, JSON.stringify({ em: new Date().toISOString(), itens }));
+    remErro = false;
+  } catch (e) { remErro = true; }
+  puxando = false;
+  return remErro || antes !== localStorage.getItem(REM);
 }
 
 /* ---------- apagar progresso (só deste celular; o que já foi enviado ao repositório fica) ---------- */
@@ -514,6 +590,8 @@ async function flush() {
       const r = await gh(url, { method: 'PUT', body: JSON.stringify({ message: `Treino ${item.path}`, content: b64(item.body), ...(sha ? { sha } : {}) }) });
       if (!r.ok) throw new Error(r.status);
       setFila(fila().filter(x => x.path !== item.path));
+      try { const p = JSON.parse(item.body), m = item.path.match(/(\d{4}-\d{2}-\d{2})-/);
+        if (p.semana === DATA.semana) guardaRemoto(p.treino, { sha: (await r.json()).content.sha, data: m ? m[1] : p.data, path: item.path, p }); } catch (e) {}
     }
     syncState = { k: 'ok', msg: 'Enviado. O Arnold registra e te responde.' };
   } catch (e) {
@@ -560,6 +638,7 @@ addEventListener('online', () => flush());
 function startTick() { clearInterval(tick); tick = setInterval(draw, 250); }
 function drawClock() {
   const c = $('#clock'); if (!c || !S || !S.inicio) return;
+  if (S.enviadoFim != null && S.data !== today()) { c.textContent = `treino de ${ddmm(S.data)}${S.fim ? '' : ', corrigindo'}`; return; }
   c.textContent = `${mmss(((S.fim || Date.now()) - S.inicio) / 1000)} de treino`;
 }
 function draw() {
