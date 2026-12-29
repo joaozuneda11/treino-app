@@ -2,149 +2,220 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#EEF0EC">
+<meta name="theme-color" content="#101419">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Treino">
 <title>Treino</title>
 <style>
-/* Tokens: cores de anilha olímpica sobre giz. Azul = agir, amarelo = descansar, vermelho = vai. */
-:root{
-  --chalk:#EEF0EC; --ink:#18202B; --steel:#6E7883; --line:#D2D6D6; --paper:#FFFFFF;
-  --blue:#1D58C7; --yellow:#F3B700; --red:#D3283A; --green:#2F8F4E;
-  --cond:"Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
-  --body:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
-  --safe-b:env(safe-area-inset-bottom); --safe-t:env(safe-area-inset-top);
+/* styles/tokens.css */
+/* Piso, aço e giz; azul para agir, âmbar para tempo, verde e coral para retorno. */
+:root {
+  color-scheme:dark;
+  --chalk:#101419; --paper:#1a212a; --key:#25303d; --line:#404d5e;
+  --ink:#f4f7fb; --steel:#b7c4d3; --blue:#8ccbff;
+  --yellow:#ffd073; --green:#88e2ba; --red:#ff9c9c;
+  --cond:"Avenir Next",system-ui,sans-serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+  --gutter:clamp(11px,calc(12vw - 28px),32px);
+  --page:620px; --gap:12px; --target:48px;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
-html,body{height:100%}
-body{background:var(--chalk);color:var(--ink);font:16px/1.4 var(--body);overscroll-behavior:none;-webkit-user-select:none;user-select:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.num{font-family:var(--cond);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(12px + var(--safe-t)) 18px calc(16px + var(--safe-b))}
 
-/* topo */
-.top{display:flex;align-items:center;gap:12px;min-height:40px}
-.top .who{flex:1;font-weight:600}
-.top .who small{display:block;font-weight:400;color:var(--steel);font-size:13px}
-.top .clock{color:var(--steel);font-size:15px}
-.link{color:var(--blue);font-weight:600;padding:8px 0;min-height:44px}
-/* voltar para a home: sempre no mesmo canto, alvo grande para o polegar */
-.back{display:flex;align-items:center;gap:2px;color:var(--blue);font-weight:600;min-height:44px;padding:8px 10px 8px 0;margin-left:-4px}
-.back svg{width:22px;height:22px;flex:none}
-.top .who{text-align:center;line-height:1.2}
+/* styles/base.css */
+* {box-sizing:border-box;margin:0}
+html {background:var(--chalk);color:var(--ink);scroll-padding-block:16px calc(92px + var(--safe-b))}
+body {font:1rem/1.42 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+button,input,textarea {font:inherit;color:inherit;min-width:0}
+button {
+  background:none;border:none;cursor:pointer;touch-action:manipulation;
+  min-height:var(--target);min-width:var(--target);padding:6px;
+  font-weight:600;line-height:1.2;overflow-wrap:inherit;
+}
+main:focus {outline:none}
+#storageWarning {padding:12px;background:var(--yellow);color:var(--chalk)}
+button:active {filter:brightness(.8)}
+button:disabled {opacity:.65;cursor:default}
+:focus-visible {outline:3px solid var(--yellow);outline-offset:2px}
+.num,.h,.exname,.sheet h2,.next b,.sessions b,.stats b {
+  font-family:var(--cond);font-weight:700;letter-spacing:-.02em;line-height:1.06;
+}
+.h {font-size:clamp(2.4rem,11vw,3.6rem);margin:16px 0 6px}
+.sub {color:var(--steel)}
+.eyebrow {color:var(--steel);font-size:.94rem;font-weight:600}
 
-/* trilho da sessão: um segmento por exercício, preenchido pelas séries feitas */
-.rail{display:flex;gap:4px;margin:10px 0 18px}
-.rail i{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;position:relative}
-.rail i b{position:absolute;inset:0 auto 0 0;background:var(--ink)}
-.rail i.now{outline:2px solid var(--blue);outline-offset:1px}
+/* styles/layout.css */
+.screen {
+  display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;
+  max-width:var(--page);margin-inline:auto;
+  padding:calc(8px + var(--safe-t)) max(var(--gutter),env(safe-area-inset-right,0px))
+    calc(14px + var(--safe-b)) max(var(--gutter),env(safe-area-inset-left,0px));
+}
+.home {padding-top:calc(clamp(24px,6vh,64px) + var(--safe-t))}
+.top {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.who {flex:1;text-align:center;line-height:1.2;font-weight:650}
+.clock {display:block;color:var(--steel);font-size:.79rem;font-weight:500;margin-top:2px}
+.link,.back,#review {color:var(--blue);padding-inline:0}
+.back {display:flex;align-items:center;margin-left:-4px}
+.back svg {width:21px;height:21px}
+/* Trilho segmentado: um espaço por exercício, preenchido por série. */
+.rail {display:flex;gap:6px;margin:10px 2px 20px;transform:skewX(-12deg)}
+.rail i {flex:1;height:7px;background:var(--line)}
+.rail b {display:block;height:100%;background:var(--blue)}
+.rail .now {outline:2px solid var(--blue);outline-offset:1px}
+.inputs {margin-top:auto;padding-top:16px}
+.minor {display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+.minor button {font-size:.89rem;color:var(--steel);padding-inline:3px}
+#done {position:sticky;bottom:calc(6px + var(--safe-b));z-index:1;box-shadow:0 0 0 5px var(--chalk)}
+/* Descanso: a régua âmbar diminui junto com o tempo, sem encobrir os botões. */
+.rest {position:relative}
+.rest .fill {
+  position:absolute;bottom:0;left:0;width:6px;pointer-events:none;
+  background:repeating-linear-gradient(to top,var(--yellow) 0 14px,transparent 14px 17px);
+  transition:height .25s linear;
+}
+.cap {color:var(--yellow);font-weight:650;text-align:center;margin-top:auto}
+.big {text-align:center;font-size:min(31vw,11rem);letter-spacing:-.045em;color:var(--yellow);margin:8px 0 auto;padding-bottom:24px}
+.next {padding:16px 0;border-top:1px solid var(--line);color:var(--steel)}
+.next small {display:block;font-size:.9rem}
+.next b {display:block;color:var(--ink);font-size:1.65rem;margin:4px 0 8px}
+.adj {display:grid;grid-template-columns:1fr 1fr 1.85fr;gap:8px}
 
-/* tela da série */
-.exname{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1.02;letter-spacing:-.01em}
-.setno{font-family:var(--cond);font-weight:600;font-size:22px;color:var(--blue);margin-top:6px}
-.goal{color:var(--steel);margin-top:4px;font-size:15px}
-.goal b{color:var(--ink);font-weight:600}
-.warm{margin-top:12px;padding:10px 12px;border-left:4px solid var(--yellow);background:var(--paper);border-radius:0 8px 8px 0;font-size:14px}
-.over{margin:-4px -18px 12px;padding:10px 18px;background:var(--red);color:#fff;font-weight:600}
+/* styles/components.css */
+/* Semana */
+.meter {appearance:none;display:block;width:100%;height:8px;margin:14px 0;border:0;background:var(--line);color:var(--blue)}
+.meter::-webkit-progress-bar {background:var(--line)}
+.meter::-webkit-progress-value {background:var(--blue)}
+.meter::-moz-progress-bar {background:var(--blue)}
+.sessions {display:grid;margin-top:24px;border-bottom:1px solid var(--line)}
+.sessions > * {border-top:1px solid var(--line)}
+.sessions .card {display:grid;grid-template-columns:1fr var(--target)}
+.sessions [data-s] {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 4px;min-height:80px;text-align:left}
+.sessions b {font-size:clamp(1.4rem,7vw,2rem)}
+.sessions span {text-align:right;color:var(--steel);font-size:.9rem;font-weight:500;max-width:46%}
+.sessions .more {font-size:1.5rem;color:var(--steel)}
+.sessions .resume {box-shadow:inset 4px 0 var(--blue);padding-left:14px;background:var(--paper)}
+.resume span {color:var(--blue);font-weight:650}
+.feito span {color:var(--green)}
+.feito b::after {content:" ✓";color:var(--green);font-size:.8em}
+.home .sub + .sub {margin-top:8px}
+/* Preparação e controles numéricos */
+.q {margin-top:24px;font-weight:600}
+.chips,.rir {display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(2px,calc(10vw - 34px),8px);margin-top:10px}
+#sono {grid-template-columns:repeat(5,1fr)}
+.rir span {grid-column:1/-1;text-align:center;color:var(--steel);font-size:.875rem}
+.rir button,.chips button,.field button,.adj button,.sheet .row button,.demo-tabs button,.done-sets button {
+  background:var(--key);border:1px solid var(--line);border-radius:10px;font-weight:650;
+}
+.rir button,.chips button {padding-inline:2px;font-size:1.16rem}
+button.on,.demo-tabs button[aria-pressed=true],.sheet .row button.pri,.adj button.skip,.go {
+  background:var(--blue);border-color:var(--blue);color:var(--chalk);
+}
+.verdict,.warm,.over {margin-top:18px;padding:14px;background:var(--paper);border-left:4px solid var(--blue);font-size:.94rem}
+.verdict b {display:block;font-size:1.25rem;margin-bottom:3px}
+.warm {margin-top:10px;border-color:var(--yellow);padding:10px 12px;font-size:.89rem}
+.over {margin:0 0 12px;color:var(--yellow);border-color:currentColor;padding-block:7px}
+.exname {font-size:clamp(1.85rem,8vw,2.65rem);text-wrap:balance}
+.setno {font-size:1.25rem;font-weight:700;color:var(--blue);margin-top:6px}
+.goal {color:var(--steel);font-size:.95rem;margin-top:4px}
+.goal b {color:var(--ink)}
+.field {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;text-align:center;margin-bottom:8px}
+.field .lbl {grid-column:1/-1;color:var(--steel);font-size:.875rem}
+.field .val {font-size:clamp(2.75rem,14vw,4.25rem)}
+.field button {width:clamp(48px,15vw,68px);aspect-ratio:1;border-radius:50%;font-size:1.85rem;font-weight:500}
+.bw {text-align:center;font-size:1.3rem;font-weight:650;padding:8px 0 12px}
+.done-sets {display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.done-sets:empty {display:none}
+.done-sets button {font-size:.95rem;padding-inline:10px}
+.go {width:100%;display:block;border-radius:14px;margin-top:12px;padding:12px;min-height:68px;font-size:1.23rem;font-weight:750}
+.go small {display:block;font-size:.875rem;font-weight:550;margin-top:3px}
+.adj button {min-height:56px}
+/* Resumo */
+.stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 4px;padding-block:14px;border-block:1px solid var(--line)}
+.stats span {color:var(--steel);font-size:.9rem}
+.stats b {display:block;color:var(--ink);font-size:1.7rem}
+.sync {display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px;background:var(--paper);border-radius:10px;font-size:.94rem}
+.sync i {flex:none;width:10px;height:10px;border-radius:50%;background:var(--steel)}
+.ok i {background:var(--green)}
+.wait i {background:var(--yellow)}
+.err i {background:var(--red)}
+.sync button {color:var(--blue);margin-left:auto;flex-basis:6rem;flex-shrink:0}
+pre.out {white-space:pre-wrap;font:.95rem/1.55 var(--body);margin-top:16px;user-select:text}
+/* Folhas: dialog nativo, superfície rolável independente do fundo. */
+body:has(#sheet[open]) {overflow:hidden}
+#sheet {inset:0;width:100%;max-width:none;height:100%;max-height:none;padding:0;border:0;background:transparent;color:var(--ink);overflow:hidden}
+#sheet::backdrop {background:rgb(0 0 0 / .66)}
+.sheet-bg {height:100%;display:flex;align-items:flex-end;justify-content:center;padding-top:calc(10px + var(--safe-t))}
+.sheet {
+  max-width:var(--page);width:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;
+  background:var(--paper);border-radius:20px 20px 0 0;border-top:1px solid var(--line);
+  padding:18px max(16px,var(--gutter),env(safe-area-inset-right,0px)) calc(18px + var(--safe-b)) max(16px,var(--gutter),env(safe-area-inset-left,0px));
+}
+.sheet h2 {font-size:1.75rem;margin-bottom:12px}
+.sheet p {margin:10px 0;font-size:.95rem}
+.sheet p b {display:block;color:var(--steel);font-size:.9rem}
+.sheet .list button {width:100%;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+.sheet .list span {white-space:nowrap;color:var(--steel);font-size:.9rem}
+.sheet .cur {color:var(--blue)}
+.sheet input,.sheet textarea {width:100%;font-size:1rem;padding:12px 10px;border:1px solid var(--steel);color:var(--ink);background:var(--chalk);border-radius:8px}
+.sheet .row,.demo-tabs {display:flex;gap:8px;margin-top:12px}
+.sheet .row button,.demo-tabs button {flex:1;min-height:52px}
+.sheet .row .warn {color:var(--red)}
+.sheet .row .danger {color:var(--chalk);background:var(--red)}
+.edit3 {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.edit3 label,.sheet .demo-cap {font-size:.86rem;color:var(--steel)}
+.demo {display:block;width:100%;max-width:420px;aspect-ratio:1;object-fit:contain;border-radius:12px;margin:10px auto}
+.demo-cap {text-align:center}
 
-.inputs{margin-top:auto;padding-top:18px}
-.field{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;margin-bottom:6px}
-.field .lbl{grid-column:1/-1;text-align:center;color:var(--steel);font-size:14px}
-.field .val{text-align:center;font-size:76px;line-height:1}
-.field .val small{font-size:22px;color:var(--steel);font-weight:600;margin-left:4px}
-.field button{height:64px;border-radius:32px;background:var(--paper);border:1.5px solid var(--line);font-size:30px;font-weight:300}
-.field button:active{background:var(--line)}
-.bw{text-align:center;font-family:var(--cond);font-size:30px;font-weight:700;padding:8px 0 14px}
-.rir{display:grid;grid-template-columns:auto repeat(6,1fr);gap:6px;align-items:center;margin:8px 0 6px}
-.rir span{color:var(--steel);font-size:14px;padding-right:4px}
-.rir button{height:48px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);font-family:var(--cond);font-weight:700;font-size:22px}
-.rir button.on{background:var(--ink);border-color:var(--ink);color:var(--chalk)}
+/* styles/responsive.css */
+/* Seis alvos de 48 px; em janelas menores usar duas linhas. */
+@media (max-width:319px) {
+  #lomb,.rir {grid-template-columns:repeat(3,1fr)}
+  #sono {grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}
+}
+@media (max-width:380px) {
+  .top,.minor button {font-size:.84rem}
+  .clock {font-size:.75rem}
+  .minor {justify-content:space-around}
+  .workout .minor {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-height:710px) {
+  .rail {margin-block:6px 12px}
+  .inputs {padding-top:8px}
+  .warm {margin-top:6px;padding-block:6px}
+  .rir {margin-top:4px}
+  .field {margin-bottom:5px}
+  .field .val {font-size:2.75rem}
+  .field button {width:48px}
+  .q,.verdict {margin-top:14px}
+  .big {font-size:min(28vw,26vh)}
+}
+@media (min-width:460px) {
+  .rir {grid-template-columns:auto repeat(6,1fr);align-items:center}
+  .rir span {grid-column:auto}
+}
+@media (min-width:700px) {
+  .screen {padding-block:calc(32px + var(--safe-t)) calc(24px + var(--safe-b))}
+  .sheet-bg {align-items:center;padding:24px}
+  .sheet {border-radius:20px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .rest .fill {transition:none}
+}
 
-.done-sets{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px;min-height:32px}
-.done-sets button{padding:4px 10px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-family:var(--cond);font-weight:600;font-size:17px}
-
-.go{display:block;width:100%;margin-top:12px;min-height:68px;border-radius:18px;background:var(--blue);color:#fff;font-size:20px;font-weight:700}
-.go small{display:block;font-weight:500;font-size:14px;opacity:.85}
-.go:active{transform:scale(.985)}
-.minor{display:flex;justify-content:space-between;margin-top:6px}
-.minor button{color:var(--steel);font-size:15px;padding:10px 4px;min-height:44px}
-
-/* descanso: a tela inteira é o cronômetro */
-.rest{position:relative;background:var(--chalk);overflow:hidden}
-.rest .fill{position:absolute;left:0;right:0;bottom:0;background:var(--yellow);transition:height .25s linear}
-.rest > *:not(.fill){position:relative}
-.rest .big{font-size:min(38vw,190px);line-height:.9;text-align:center;margin-top:auto}
-.rest .cap{text-align:center;font-size:17px;font-weight:600}
-.rest .next{margin-top:auto;background:var(--paper);border-radius:16px;padding:14px 16px}
-.rest .next small{display:block;color:var(--steel);font-size:14px}
-.rest .next b{font-family:var(--cond);font-size:24px;line-height:1.1;display:block}
-.rest .adj{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;margin-top:10px}
-.rest .adj button{min-height:56px;border-radius:14px;background:var(--paper);font-weight:600}
-.rest .adj button.skip{background:var(--ink);color:var(--chalk)}
-
-/* início e pré-treino */
-h1.h{font-family:var(--cond);font-weight:700;font-size:44px;line-height:1;margin:18px 0 6px}
-.sub{color:var(--steel)}
-.sessions{display:grid;gap:10px;margin-top:22px}
-.sessions button{display:flex;align-items:baseline;gap:12px;text-align:left;padding:18px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line)}
-.sessions button b{font-family:var(--cond);font-size:30px;line-height:1;white-space:nowrap}
-.sessions button span{color:var(--steel);font-size:14px;margin-left:auto;text-align:right}
-.sessions button.resume{border-color:var(--blue)}
-.sessions button.resume span{color:var(--blue);font-weight:600}
-.sessions button.feito span{color:var(--green);font-weight:600}
-.sessions button.feito b::after{content:"✓";color:var(--green);font-size:24px;margin-left:8px}
-/* "⋯" só nos cartões com progresso: abre a folha com "Apagar progresso" */
-.sessions .card{position:relative;display:grid}
-.sessions .card > button[data-s]{padding-right:60px}
-.sessions button.more{position:absolute;top:0;right:0;bottom:0;width:52px;padding:0;justify-content:center;align-items:center;background:none;border:0;color:var(--steel);font-size:24px;font-weight:700;letter-spacing:1px}
-.sheet .row button.danger{background:var(--red);color:#fff;border-color:var(--red)}
-.q{margin-top:22px}
-.q > div:first-child{font-weight:600;margin-bottom:8px}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{min-width:48px;height:48px;padding:0 12px;border-radius:10px;background:var(--paper);border:1.5px solid var(--line);font-family:var(--cond);font-weight:700;font-size:21px}
-.chips button.on{background:var(--ink);color:var(--chalk);border-color:var(--ink)}
-.verdict{margin-top:22px;padding:14px 16px;border-radius:14px;background:var(--paper);font-size:15px}
-.verdict b{display:block;font-family:var(--cond);font-size:24px}
-
-/* folhas */
-.sheet-bg{position:fixed;inset:0;background:rgba(24,32,43,.45);z-index:20;display:flex;align-items:flex-end}
-.sheet{width:100%;max-height:85vh;overflow:auto;background:var(--chalk);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + var(--safe-b));-webkit-user-select:text;user-select:text}
-.sheet h2{font-family:var(--cond);font-size:28px;margin-bottom:10px}
-.sheet p{margin:8px 0;font-size:15px}
-.sheet p b{display:block;font-size:13px;color:var(--steel);font-weight:600}
-.sheet .list button{display:flex;width:100%;justify-content:space-between;padding:14px 4px;border-bottom:1px solid var(--line);text-align:left;gap:10px}
-.sheet .list button span{color:var(--steel);white-space:nowrap}
-.sheet .list button.cur{color:var(--blue);font-weight:700}
-.sheet textarea,.sheet input{width:100%;font:inherit;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
-.sheet .row{display:flex;gap:8px;margin-top:12px}
-.demo{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto 6px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);object-fit:contain}
-.demo-cap{text-align:center;color:var(--steel);font-size:13px;margin-bottom:10px}
-.demo-tabs{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
-.demo-tabs button{padding:8px 14px;min-height:40px;border-radius:999px;border:1.5px solid var(--line);color:var(--steel);font-weight:600}
-.demo-tabs button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
-.sheet .row button{flex:1;min-height:52px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);font-weight:600}
-.sheet .row button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
-.sheet .row button.warn{color:var(--red)}
-.edit3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.edit3 label{font-size:13px;color:var(--steel)}
-.sync{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--paper);font-weight:600;display:flex;align-items:center;gap:10px}
-.sync i{width:10px;height:10px;border-radius:50%;background:var(--steel);flex:none}
-.sync.ok i{background:var(--green)}.sync.wait i{background:var(--yellow)}.sync.err i{background:var(--red)}
-.sync button{margin-left:auto;color:var(--blue);font-weight:600;min-height:44px}
-pre.out{white-space:pre-wrap;font:15px/1.5 var(--body);background:var(--paper);border-radius:14px;padding:14px;margin-top:14px;-webkit-user-select:text;user-select:text}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="sheet"></div>
+<aside id="storageWarning" hidden role="alert"></aside>
+<main id="app" tabindex="-1"></main>
+<dialog id="sheet"></dialog>
 <script>
+"use strict";
 const DATA = {"semana": 9, "bloco": "b01-oito-categorias", "atualizado": "2026-12-28", "checklist": "Sono ≥ 6 h e lombar ≤ 1 → normal. Sono < 6 h por 2–3 noites, lombar 3–4 ou cansaço claro → reduzida. Sinal de alerta (irradiação, formigamento, fraqueza na perna) ou panturrilha com inchaço/calor → não treine.", "sessoes": [{"id": "upper-a", "nome": "Upper A", "duracao": "60–65 min", "reduzida": "Supino 3 × 6–8 com 80, remada 3 × 8–12 com 20, desenvolvimento 2 × 8–12 com 14, barra fixa 3 × 5, casulo + crunch 2 × 20 + 10. RIR 4.", "exercicios": [{"nome": "Supino reto (barra)", "cat": "empurrar-horizontal", "series": 4, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 150, "criterio": "Mantém 85 (semana 8: 8, 8, 8, 6 RIR 1). 4 × 8 com RIR ≥ 2 em duas sessões seguidas → 90. 1ª série abaixo de 6 → termine com 80.", "aquecimento": "30×8 · 45×5 · 60×3 · 75×2", "alternativa": "Supino com halteres"}, {"nome": "Remada halteres, peito apoiado", "cat": "puxar-horizontal", "series": 4, "reps": "8–12", "carga": 22, "unidade": "kg/halter", "passo": 2, "rir": "2 (0–1 na última)", "descanso": 105, "criterio": "Mantém 22 (fez 12, 12, 10, 8). 12 nas 4 → 24. 1ª série abaixo de 8 → 20.", "aquecimento": "14/halter × 8", "alternativa": "Máquina com apoio no peito"}, {"nome": "Desenvolvimento sentado (halteres)", "cat": "empurrar-vertical", "series": 3, "reps": "8–12", "carga": 16, "unidade": "kg/halter", "passo": 2, "rir": "2–3", "descanso": 105, "criterio": "Mantém 16 (fez 12, 12, 10). 3 × 12 com RIR ≥ 2 → 18.", "aquecimento": "12/halter × 8", "alternativa": "Máquina de desenvolvimento"}, {"nome": "Barra fixa supinada", "cat": "puxar-vertical", "series": 4, "reps": "7", "carga": null, "unidade": "PC", "passo": 0, "rir": "2 nas 3 primeiras, 1 na última", "descanso": 180, "criterio": "Fez 7, 7, 6, 3. Descanso 3 min e folga de 2 nas primeiras para a 4ª não desabar. Meta: nenhuma série abaixo de 5. 4 × 7 → meta 4 × 8.", "aquecimento": "3 reps", "alternativa": "Puxada alta supinada"}, {"nome": "Abdominal casulo com anilha + crunch", "cat": "complemento", "series": 3, "reps": "20 + 10", "carga": 5, "unidade": "kg", "passo": 0, "rir": "2–3", "descanso": 60, "criterio": "Casulo com anilha no peito (20) emendado com crunch (10). Pés sem tocar o chão entre as reps. Lombar incomoda → só o crunch.", "aquecimento": "", "alternativa": "Crunch sem anilha 3 × 15", "slug": "abdominal-casulo-anilha"}]}, {"id": "lower-a", "nome": "Lower A", "duracao": "60–70 min", "reduzida": "Agachamento 2 × 8 com 80 (RIR 4), RDL 2 × 8 com 55, leg press 45° 2 × 10–12 com 100, flexora 2 × 10–12 com 45, Pallof press 2 × 10/lado (ou prancha lateral 2 × 30 s).", "exercicios": [{"nome": "Agachamento livre, barra alta", "cat": "agachamento-joelho", "series": 3, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 180, "criterio": "Sobe para 85 (semana 8: 3 × 8 RIR 2, lombar 0). 1ª série com RIR abaixo de 2 → faça as outras com 80. Dor > 3/10: pare e troque por goblet.", "aquecimento": "25×8 · 40×5 · 55×3 · 70×2 · 80×1", "alternativa": "Goblet com halter de 30"}, {"nome": "RDL (barra)", "cat": "dobradica-quadril", "series": 3, "reps": "8", "carga": 60, "unidade": "kg", "passo": 5, "rir": "3 (teto)", "descanso": 120, "criterio": "Sobe para 60 (posterior resolvida). Pare em 8 mesmo com folga. Lombar 2/10 → volta a 55; 3/10 → troque por elevação pélvica.", "aquecimento": "30×8 · 45×3", "alternativa": "Elevação pélvica com barra"}, {"nome": "Leg press 45°, pés altos", "cat": "agachamento-quadril", "series": 3, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "2–3", "descanso": 120, "criterio": "Sobe para 110 (fez 3 × 12 RIR 2 com 100). Conte as anilhas antes da 1ª série.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Leg press horizontal com pés altos"}, {"nome": "Flexora do Lower A", "cat": "flexao-joelho", "series": 3, "reps": "10–12", "carga": 50, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 90, "criterio": "Mantém 50 (fez 3 × 12 RIR 2). 3 × 12 com RIR ≥ 2 de novo → 55. Anote qual máquina (cadeira ou mesa). Lombar 2/10: pare em 2 séries.", "aquecimento": "metade da carga × 12", "alternativa": "A outra flexora"}, {"nome": "Pallof press (cabo)", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "cabo", "passo": 0, "rir": "—", "descanso": 60, "criterio": "De lado para a polia, cabo na altura do peito. Empurra à frente, segura 2 s, tronco e quadril não giram. Carga leve: se o tronco gira, baixe. Anote a carga da polia.", "aquecimento": "", "alternativa": "Prancha lateral 3 × 30–40 s/lado (polia ocupada)", "slug": "pallof-press-cabo", "alt_slug": "prancha-lateral"}]}, {"id": "upper-b", "nome": "Upper B", "duracao": "40–50 min", "reduzida": "Desenvolvimento 2 × 5 com 35, supino inclinado 1 × 8 com 55, puxada 1 × 10 com 40, serrote 1 × 10/lado com 18, prancha 1 × 20 s. RIR 4.", "exercicios": [{"nome": "Desenvolvimento em pé (barra)", "cat": "empurrar-vertical", "series": 3, "reps": "5–7", "carga": 40, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 150, "criterio": "Semana leve de propósito: fique em 40 mesmo sobrando. 1ª série com RIR abaixo de 3 → 35.", "aquecimento": "20×8 · 30×5 · 35×2", "alternativa": "Sentado com halteres ou máquina"}, {"nome": "Supino inclinado ~30° (barra)", "cat": "empurrar-horizontal", "series": 2, "reps": "8–10", "carga": 55, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 55 mesmo sobrando. RIR abaixo de 3 → 50.", "aquecimento": "20×10 · 35×6 · 45×3", "alternativa": "Halteres no mesmo ângulo"}, {"nome": "Puxada alta, pegada neutra", "cat": "puxar-vertical", "series": 2, "reps": "10–12", "carga": 40, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 40 mesmo sobrando. Desça controlando.", "aquecimento": "leve × 10", "alternativa": "Barra fixa pronada 2 × 3–4, longe da falha"}, {"nome": "Remada serrote", "cat": "puxar-horizontal", "series": 2, "reps": "10–12/lado", "carga": 18, "unidade": "kg/halter", "passo": 2, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 18. Lombar reclamar → polia baixa sentada.", "aquecimento": "12 × 8", "alternativa": "Remada na polia baixa sentada"}, {"nome": "Prancha RKC", "cat": "complemento", "series": 2, "reps": "20–30 s", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "Anote os segundos no campo de repetições. Glúteo apertado, costelas para baixo; pare quando o quadril cair. O rollout entra na semana seguinte.", "aquecimento": "", "alternativa": "Prancha lateral 2 × 20–30 s/lado", "slug": "prancha-rkc", "alt_slug": "prancha-lateral"}]}, {"id": "lower-b", "nome": "Lower B", "duracao": "40–50 min", "reduzida": "Leg press horizontal 1 × 10 com 110, elevação pélvica 1 × 8 com 35, step-up 1 × 8/perna sem peso, mesa flexora 1 × 10/perna com 17,5, prancha lateral 1 × 20 s/lado. RIR 4.", "exercicios": [{"nome": "Leg press horizontal, pés baixos", "cat": "agachamento-joelho", "series": 2, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 110 mesmo sobrando. RIR abaixo de 3 → 100.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Búlgaro de passada curta"}, {"nome": "Elevação pélvica (barra)", "cat": "dobradica-quadril", "series": 2, "reps": "8–10", "carga": 35, "unidade": "kg", "passo": 10, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 35 mesmo sobrando. Dor lombar > 3/10: pare.", "aquecimento": "barra × 10", "alternativa": "Ponte de glúteo no chão com barra"}, {"nome": "Step-up caixa alta (halteres)", "cat": "agachamento-quadril", "series": 2, "reps": "8–10/perna", "carga": null, "unidade": "PC", "passo": 0, "rir": "3–4", "descanso": 90, "criterio": "Só peso do corpo nesta semana. Desça devagar, sem impulso da perna de trás.", "aquecimento": "caixa baixa × 6/perna", "alternativa": "Step-up em caixa mais baixa"}, {"nome": "Mesa flexora unilateral", "cat": "flexao-joelho", "series": 2, "reps": "10–12/perna", "carga": 17.5, "unidade": "kg/perna", "passo": 2.5, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 17,5 mesmo sobrando.", "aquecimento": "metade × 12", "alternativa": "Ponte de glúteo 2 × 12"}, {"nome": "Prancha lateral", "cat": "complemento", "series": 2, "reps": "20–30 s/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "Anote os segundos no campo de repetições. Quadril alto; pare quando ele cair. O suitcase carry entra na semana seguinte.", "aquecimento": "", "alternativa": "Prancha lateral com os joelhos apoiados, 2 × 20–30 s/lado", "slug": "prancha-lateral"}]}]};
-const BUILD = '89d2a79a03';
+const BUILD = 'ff41d08a50';
+/* core/state.js */
 const $ = s => document.querySelector(s);
 const app = $('#app'), sheetEl = $('#sheet');
 const KEY = id => `pe2:s${DATA.semana}:${id}`;
@@ -157,8 +228,6 @@ const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)
 const kg = v => String(v).replace('.', ',');
 const topReps = r => { const n = (String(r).match(/\d+/g) || []).map(Number); return n.length ? n[n.length - 1] : 10; };
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const load = id => { try { return JSON.parse(localStorage.getItem(KEY(id))); } catch (e) { return null; } };
-const save = () => sess && localStorage.setItem(KEY(sess.id), JSON.stringify(S));
 const ddmm = d => d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '';
 const E = i => sess.exercicios[i ?? S.i];
 const unitLbl = u => ({ 'kg': 'kg, com a barra', 'kg/halter': 'kg por halter', 'kg/perna': 'kg por perna' }[u] || u);
@@ -180,142 +249,8 @@ function nextIdx() {
   return null;
 }
 
-/* ---------- telas ---------- */
-function render() {
-  sheetEl.innerHTML = '';
-  if (!sess) return home();
-  ({ pre, set: setScreen, rest: restScreen, done: doneScreen })[S.fase]();
-}
-
-/* ---------- navegação ----------
-   Duas paradas no histórico: home (sem hash) e sessão (#s=id). Dentro da sessão, série, descanso
-   e feito trocam no lugar; o progresso já está salvo em localStorage, então sair nunca perde dados. */
-const BASE = location.pathname + location.search;
-const hashId = () => { const m = location.hash.match(/s=([\w-]+)/); return m && DATA.sessoes.some(s => s.id === m[1]) ? m[1] : null; };
-const BACK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const backBtn = () => `<button class="back" id="toHome" aria-label="Voltar para as sessões">${BACK}Sessões</button>`;
-function toHome() {
-  if (history.state && history.state.v === 's') history.back(); // popstate chama home()
-  else home();
-}
-addEventListener('popstate', () => {
-  sheetEl.innerHTML = '';
-  const id = hashId();
-  if (id) { if (!sess || sess.id !== id) openSession(id, false); }
-  else if (sess) home();
-});
-
-function home() {
-  sess = null; S = null; clearInterval(tick);
-  if (novaVersao) return location.reload();
-  if (location.hash) history.replaceState(null, '', BASE);
-  drawHome();
-  pullRemote().then(mudou => { if (mudou && !sess) drawHome(); });
-}
-function drawHome() {
-  const rem = remoto().itens || {};
-  const rows = DATA.sessoes.map(s => {
-    const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0, r = rem[s.id];
-    const tot = sessFor(s, d).exercicios.reduce((a, e) => a + e.series, 0);
-    // o repositório vale para "concluído"; progresso local não enviado continua como "continuar"
-    const andando = d && !d.fim && n, feito = !andando && r && !(d && d.fim && d.enviadoFim == null);
-    const st = andando ? `${r ? 'editando' : 'continuar'}, ${n} de ${tot} séries` : feito ? `concluído ${ddmm(r.data)}`
-      : d && d.fim ? 'feito, toque para exportar' : s.duracao;
-    const main = `<button data-s="${s.id}" class="${andando ? 'resume' : feito ? 'feito' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
-    return d && (n || d.fim) ? `<div class="card">${main}<button class="more" data-m="${s.id}" aria-label="Opções do ${s.nome}">⋯</button></div>` : main;
-  }).join('');
-  app.innerHTML = `<div class="screen"><h1 class="h">Semana ${DATA.semana}</h1>
-    <p class="sub">Escolha o treino de hoje.</p><div class="sessions">${rows}</div>
-    <div style="margin-top:auto;padding-top:24px"><button class="link" id="cfg">${localStorage.getItem(TOKEN) ? 'Envio automático ligado' : 'Ligar envio automático'}</button>
-    ${fila().length ? `<p class="sub" style="font-size:13px">${fila().length} treino(s) esperando internet para enviar.</p>` : ''}
-    ${!localStorage.getItem(TOKEN) ? '<p class="sub" style="font-size:13px">Ligue o envio automático para ver aqui os treinos já registrados na semana.</p>'
-      : remErro ? `<p class="sub" style="font-size:13px">Sem acesso ao GitHub agora${remoto().em ? `; concluídos da consulta de ${ddmm(remoto().em.slice(0, 10))} às ${hhmm(remoto().em)}` : ''}.</p>` : ''}
-    <p class="sub" style="font-size:13px">Fichas atualizadas em ${DATA.atualizado}.</p></div></div>`;
-  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openSession(b.dataset.s));
-  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => sessionMenu(b.dataset.m));
-  $('#cfg').onclick = config; flush();
-}
-
-function openSession(id, push = true) {
-  if (push) history.pushState({ v: 's', id }, '', `#s=${id}`);
-  const base = DATA.sessoes.find(s => s.id === id), r = (remoto().itens || {})[id];
-  let st = load(id);
-  if (r && !localManda(st, id)) {
-    const rs = fromRemote(base, r.p);
-    if (!st || st.fim !== rs.fim || snapOf(st) !== snapOf(rs)) { st = rs; localStorage.setItem(KEY(id), JSON.stringify(st)); }
-  }
-  sess = sessFor(base, st); S = st || fresh(sess);
-  render(); keepAwake(); startTick();
-}
-
-function topBar() {
-  return `<div class="top">${backBtn()}<div class="who">${sess.nome}<small class="clock" id="clock"></small></div>
-    <button class="link" id="list">Exercícios</button></div>
-    <div class="rail">${sess.exercicios.map((e, i) => `<i class="${i === S.i && S.fase !== 'done' ? 'now' : ''}"><b style="width:${S.ex[i].skip ? 100 : Math.min(100, S.ex[i].sets.length / e.series * 100)}%"></b></i>`).join('')}</div>`;
-}
-
-function pre() {
-  const lomb = S.lombar;
-  const reduz = S.sono !== '' && S.sono < 6 || lomb != null && lomb >= 3;
-  const verdict = lomb != null && lomb >= 5 ? ['Não treine pernas hoje', 'Lombar 5 ou mais. Se tiver irradiação, formigamento ou fraqueza na perna, procure atendimento antes de treinar.']
-    : reduz ? ['Versão reduzida', sess.reduzida] : ['Treino normal', `Duração prevista: ${sess.duracao}.`];
-  if (reduz !== S.reduzida) { S.reduzida = reduz; save(); }
-  app.innerHTML = `<div class="screen">
-    <div class="top">${backBtn()}</div>
-    <h1 class="h">${sess.nome}</h1><p class="sub">Antes de começar</p>
-    <div class="q"><div>Quantas horas você dormiu?</div><div class="chips" id="sono">${[5, 6, 7, 8, 9].map(h => `<button data-v="${h}" class="${S.sono === h ? 'on' : ''}">${h}${h === 9 ? '+' : ''}</button>`).join('')}</div></div>
-    <div class="q"><div>Dor na lombar agora, de 0 a 10</div><div class="chips" id="lomb">${[0, 1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${lomb === v ? 'on' : ''}">${v}${v === 5 ? '+' : ''}</button>`).join('')}</div></div>
-    <div class="verdict"><b>${verdict[0]}</b>${esc(verdict[1])}</div>
-    <div style="margin-top:auto;padding-top:20px"><button class="go" id="start">Começar treino<small>${E(0).nome}</small></button></div></div>`;
-  $('#toHome').onclick = toHome;
-  $('#sono').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.sono = +b.dataset.v; save(); pre(); } };
-  $('#lomb').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.lombar = +b.dataset.v; save(); pre(); } };
-  $('#start').onclick = () => { unlockAudio(); S.inicio = Date.now(); S.fase = 'set'; S.i = 0; S.draft = draftFor(0); save(); render(); };
-}
-
-function setScreen() {
-  const e = E(), x = S.ex[S.i], j = x.sets.length, d = S.draft || (S.draft = draftFor(S.i));
-  const extra = j >= e.series;
-  const overLeft = S.overFrom ? (Date.now() - S.overFrom) / 1000 : null;
-  const after = (() => { if (j + 1 < e.series) return `descansar ${mmss(e.descanso)}`;
-    const k = (() => { for (let t = 1; t < sess.exercicios.length; t++) { const q = (S.i + t) % sess.exercicios.length; if (!isDone(q)) return q; } return null; })();
-    return k == null ? 'última série do treino' : `descansar ${mmss(e.descanso)}, depois ${E(k).nome}`; })();
-  app.innerHTML = `<div class="screen">${topBar()}
-    ${overLeft != null ? `<div class="over" id="over">Descanso acabou há ${mmss(overLeft)}</div>` : ''}
-    <div class="exname">${e.nome}</div>
-    <div class="setno">${extra ? `Série extra (${j + 1})` : `Série ${j + 1} de ${e.series}`}</div>
-    <div class="goal">Meta: <b>${e.reps} reps</b>, RIR <b>${e.rir}</b>${e.carga != null ? `, <b>${kg(e.carga)} ${e.unidade}</b>` : ''}${S.reduzida ? '. Hoje: versão reduzida, RIR 4' : ''}</div>
-    ${j === 0 && e.aquecimento ? `<div class="warm">Aquecimento antes, não conta como série: ${esc(e.aquecimento)}</div>` : ''}
-    <div class="inputs">
-      ${e.passo ? `<div class="field"><div class="lbl">${unitLbl(e.unidade)}</div>
-        <button data-k="carga" data-d="-1" aria-label="Diminuir carga">−</button><div class="val num">${kg(d.carga)}</div><button data-k="carga" data-d="1" aria-label="Aumentar carga">+</button></div>`
-        : `<div class="bw">Peso corporal</div>`}
-      <div class="field"><div class="lbl">Repetições${per(e)}</div>
-        <button data-k="reps" data-d="-1" aria-label="Menos repetições">−</button><div class="val num">${d.reps}</div><button data-k="reps" data-d="1" aria-label="Mais repetições">+</button></div>
-      ${e.rir === '—' ? '' : `<div class="rir"><span>RIR</span>${[0, 1, 2, 3, 4, 5].map(r => `<button data-r="${r}" class="${d.rir === r ? 'on' : ''}">${r}${r === 5 ? '+' : ''}</button>`).join('')}</div>`}
-      <div class="done-sets">${x.sets.map((z, k) => `<button data-edit="${k}">${z.carga != null ? kg(z.carga) + '×' : ''}${z.reps}${z.rir != null ? ' @' + z.rir : ''}</button>`).join('')}</div>
-      <button class="go" id="done">Série feita<small>${after}</small></button>
-      <div class="minor">${e.slug ? `<button id="demo">Execução</button>` : ''}<button id="info">Detalhes</button><button id="note">${x.nota ? 'Nota ✓' : 'Nota'}</button><button id="skip">${extra ? 'Encerrar exercício' : 'Pular exercício'}</button></div>
-    </div></div>`;
-  bindTop();
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-    const k = b.dataset.k, dir = +b.dataset.d;
-    d[k] = k === 'carga' ? Math.max(0, +(d.carga + dir * e.passo).toFixed(2)) : Math.max(0, d.reps + dir);
-    save(); setScreen();
-  });
-  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = +b.dataset.r; d.rir = d.rir === r ? null : r; save(); setScreen(); });
-  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editSet(+b.dataset.edit));
-  $('#done').onclick = finishSet;
-  $('#info').onclick = info;
-  if ($('#demo')) $('#demo').onclick = demo;
-  $('#note').onclick = note;
-  $('#skip').onclick = () => {
-    if (!extra && !confirm(`Pular ${e.nome}? As séries feitas ficam salvas.`)) return;
-    x.skip = !extra; if (extra) x.skip = false; advance(true);
-  };
-}
-
 function finishSet() {
+  if (S?.fase !== 'set') return;
   unlockAudio();
   const e = E(), x = S.ex[S.i];
   x.sets.push({ carga: e.passo ? S.draft.carga : null, reps: S.draft.reps, rir: S.draft.rir });
@@ -334,91 +269,337 @@ function advance(fromSkip) {
   S.i = k; S.draft = draftFor(k); S.fase = 'set'; save(); render();
 }
 
-function restScreen() {
-  const r = S.rest, n = E(r.next), sameEx = r.next === S.i, j = S.ex[r.next].sets.length;
-  const nd = sameEx ? S.ex[S.i].sets[S.ex[S.i].sets.length - 1] : null;
-  const carga = n.carga == null ? 'peso corporal' : `${kg(nd ? nd.carga : n.carga)} ${n.unidade}`;
-  app.innerHTML = `<div class="screen rest"><div class="fill" id="fill"></div>${topBar()}
-    <div class="cap">Descanso</div>
-    <div class="big num" id="left">${mmss(r.total)}</div>
-    <div class="next"><small>${sameEx ? 'A seguir' : 'Próximo exercício'}</small><b>${n.nome}</b>Série ${j + 1} de ${n.series}, ${carga}, ${n.reps} reps</div>
-    <div class="adj"><button id="m15">−15 s</button><button id="p15">+15 s</button><button class="skip" id="now">Começar agora</button></div>
-    ${!sameEx && S.ex[S.i].sets.length >= E().series ? `<div class="minor" style="justify-content:center"><button id="more">Fazer mais uma série de ${E().nome}</button></div>` : ''}
-  </div>`;
-  bindTop();
-  $('#m15').onclick = () => { r.fim -= 15000; r.beeped = false; save(); draw(); };
-  $('#p15').onclick = () => { r.fim += 15000; r.total += 15; r.beeped = false; save(); draw(); };
-  $('#now').onclick = () => endRest(false);
-  const more = $('#more'); if (more) more.onclick = () => { S.rest = null; S.draft = draftFor(S.i); S.fase = 'set'; save(); render(); };
-  draw();
-}
-
 function endRest(natural) {
   const r = S.rest; if (!r) return;
   S.overFrom = natural ? r.fim : null;
   S.i = r.next; S.draft = draftFor(r.next); S.rest = null; S.fase = 'set'; save(); render();
 }
 
-function doneScreen() {
-  clearInterval(tick);
-  // correção de treino de outro dia: a duração é a do treino, não a do tempo até a correção
-  if (S.enviadoFim != null && S.data !== today() && S.fim !== S.enviadoFim) { S.fim = S.enviadoFim; save(); }
-  const t = summary();
-  app.innerHTML = `<div class="screen">${topBar()}
-    <h1 class="h">Treino feito</h1><p class="sub">${S.data !== today() ? `Em ${ddmm(S.data)}, ` : ''}${Math.round((S.fim - S.inicio) / 60000)} minutos. Para corrigir, toque em Voltar ao treino.</p>
-    <div class="sync" id="sync"></div>
-    <pre class="out" id="out">${esc(t)}</pre>
-    <div style="margin-top:auto;padding-top:16px"><button class="go" id="fim">Pronto<small>Voltar às sessões</small></button>
-    <div class="minor"><button id="share">Compartilhar</button><button id="copy">Copiar</button><button id="reopen">Voltar ao treino</button></div></div></div>`;
-  bindTop();
-  $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) {} } else copy(t); };
-  $('#copy').onclick = () => copy(t);
-  $('#reopen').onclick = () => { S.fim = null; S.fase = 'set'; const k = nextIdx(); S.i = k ?? S.i; S.draft = draftFor(S.i); save(); render(); startTick(); };
-  $('#fim').onclick = toHome;
-  if (S.enviadoFim == null) { enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save(); }
-  else if (S.enviadoFim !== S.fim || S.enviadoSnap !== snap()) { syncState = { k: 'resend', msg: 'Este treino já foi enviado. Mudou algo?' }; }
-  drawSync(); flush();
+
+/* core/storage.js */
+// Um erro de quota ou permissão não deve interromper a série nem restaurar dados antigos.
+const store = (() => {
+  const pending = new Map(), protectedKeys = new Set();
+  function warn(msg) {
+    const el = $('#storageWarning');
+    if (el) { el.hidden = false; el.textContent = msg; }
+  }
+  function volatile() {
+    warn('Falha ao salvar no aparelho. Não recarregue a página. Ao terminar, copie o resumo.');
+  }
+  function getItem(key) {
+    if (pending.has(key)) return pending.get(key);
+    try { return localStorage.getItem(key); }
+    catch { volatile(); return null; }
+  }
+  function write(key, value) {
+    if (!protectedKeys.has(key)) {
+      try {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+        pending.delete(key);
+        return true;
+      } catch { /* Continua nesta aba mesmo sem armazenamento persistente. */ }
+    }
+    pending.set(key, value);
+    volatile();
+    return false;
+  }
+  function recover(key, raw) {
+    // Só substituímos o original após gravar uma cópia integral fora da chave ativa.
+    const backup = key + ':recuperar:' + Date.now();
+    if (write(backup, raw)) {
+      write(key, null);
+      if (!pending.size) warn('Dados locais inválidos. Cópia preservada para recuperação. Confira o progresso e os envios.');
+    } else {
+      protectedKeys.add(key);
+      pending.set(key, null);
+    }
+  }
+  return { getItem, setItem: write, removeItem: key => write(key, null), recover,
+    get volatile() { return pending.size > 0; } };
+})();
+
+const validDateKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const validSet = z => z && Number.isFinite(z.reps) &&
+  (z.carga == null || Number.isFinite(z.carga)) && (z.rir == null || Number.isFinite(z.rir));
+const validExercise = e => e && typeof e.nome === 'string' &&
+  Number.isInteger(e.series) && e.series > 0 && Number.isFinite(e.descanso) &&
+  Number.isFinite(e.passo) && (e.carga == null || Number.isFinite(e.carga));
+
+function load(id) {
+  const raw = store.getItem(KEY(id));
+  if (raw == null) return null;
+  const base = DATA.sessoes.find(s => s.id === id);
+  if (!base) return null;
+  try {
+    const st = JSON.parse(raw);
+    const plan = st.exs ?? base.exercicios;
+    const inPlan = i => Number.isInteger(i) && i >= 0 && i < plan.length;
+    if (st.v !== 2 || !validDateKey(st.data) || !Array.isArray(plan) || !plan.every(validExercise) ||
+        !Array.isArray(st.ex) || st.ex.length !== plan.length || !inPlan(st.i) ||
+        !st.ex.every(x => x && Array.isArray(x.sets) && x.sets.every(validSet)) ||
+        !['pre','set','rest','done'].includes(st.fase) ||
+        (st.fase !== 'pre' && !Number.isFinite(st.inicio)) ||
+        (st.fase === 'done' && !Number.isFinite(st.fim))) throw Error('sessão inválida');
+    if (st.draft && !validSet(st.draft)) st.draft = null;
+    if (st.fase === 'rest' && !(st.rest && inPlan(st.rest.next) &&
+        Number.isFinite(st.rest.fim) && Number.isFinite(st.rest.total))) {
+      // Um relógio ilegível não invalida as séries já registradas.
+      st.fase = 'set'; st.rest = st.draft = null;
+    }
+    return st;
+  } catch {
+    store.recover(KEY(id), raw);
+    return null;
+  }
 }
 
-/* envio repetido: só com confirmação */
-const snap = () => snapOf(S);
-const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-function confirmResend() {
-  const mudou = S.enviadoSnap !== snap();
-  const antes = Math.round((S.enviadoFim - S.inicio) / 60000), agora = Math.round((S.fim - S.inicio) / 60000);
-  const outroFim = antes !== agora;
-  sheet(`<h2>Enviar de novo?</h2>
-    <p>Este treino já foi enviado (fim às ${hhmm(S.enviadoFim)}, ${antes} min). Enviar de novo substitui o anterior, e o Arnold registra como correção.</p>
-    <p><b>O que mudou</b>${mudou ? 'Séries, RIR ou notas foram alterados.' : 'Nenhuma série, RIR ou nota mudou.'}${outroFim ? ` A duração passaria de ${antes} para ${agora} min.` : ''}</p>
-    <div class="row" style="flex-direction:column;gap:8px">
-      ${outroFim ? `<button class="pri" id="keep">Enviar mantendo ${antes} min</button><button id="new">Enviar com ${agora} min</button>` : '<button class="pri" id="new">Enviar de novo</button>'}
-      <button id="x">Cancelar</button></div>`);
-  const go = keepFim => {
-    if (keepFim) S.fim = S.enviadoFim;
-    enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save();
-    sheetEl.innerHTML = ''; syncState = { k: 'idle' }; render();
-  };
-  const k = $('#keep'); if (k) k.onclick = () => go(true);
-  $('#new').onclick = () => go(false);
-  $('#x').onclick = () => { sheetEl.innerHTML = ''; };
+function save() {
+  if (!sess || !S) return;
+  // Compatível com v2: fixa a prescrição ao iniciar, inclusive para treinos antigos retomados.
+  if (S.inicio != null && !S.exs) S.exs = sess.exercicios;
+  store.setItem(KEY(sess.id), JSON.stringify(S));
 }
 
-function summary() {
-  const min = Math.round(((S.fim || Date.now()) - (S.inicio || Date.now())) / 60000);
-  const L = [`${sess.nome}, semana ${DATA.semana}, ${S.data}, ${min} min${S.reduzida ? ', versão reduzida' : ''}`,
-    `Antes: sono ${S.sono} h, lombar ${S.lombar ?? 'não informado'}`];
-  sess.exercicios.forEach((e, i) => {
-    const x = S.ex[i];
-    const sets = x.sets.map(z => `${z.carga != null ? kg(z.carga) + '×' : ''}${z.reps}${z.rir != null ? ' RIR ' + z.rir : ''}`).join(', ');
-    L.push(`${e.nome} (prescrito ${e.carga != null ? kg(e.carga) + ' ' + e.unidade : 'PC'}): ${sets || 'não feito'}${x.nota ? '. Nota: ' + x.nota : ''}`);
+/* core/router.js */
+/* ---------- telas ---------- */
+function render() {
+  closeSheet();
+  if (!sess) return home();
+  ({ pre, set: setScreen, rest: restScreen, done: doneScreen })[S.fase]();
+  if (app.dataset.phase !== S.fase) {
+    app.dataset.phase = S.fase;
+    app.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+}
+
+/* ---------- navegação ----------
+   Duas paradas no histórico: home (sem hash) e sessão (#s=id). Dentro da sessão, série, descanso
+   e feito trocam no lugar; o progresso já está salvo em store, então sair nunca perde dados. */
+const BASE = location.pathname + location.search;
+const hashId = () => { const m = location.hash.match(/s=([\w-]+)/); return m && DATA.sessoes.some(s => s.id === m[1]) ? m[1] : null; };
+function toHome() {
+  if (history.state && history.state.v === 's') history.back(); // popstate chama home()
+  else home();
+}
+addEventListener('popstate', () => {
+  closeSheet();
+  const id = hashId();
+  if (id) { if (!sess || sess.id !== id) openSession(id, false); }
+  else if (sess) home();
+});
+
+function openSession(id, push = true) {
+  if (push) history.pushState({ v: 's', id }, '', `#s=${id}`);
+  const base = DATA.sessoes.find(s => s.id === id), r = (remoto().itens || {})[id];
+  let st = load(id);
+  if (r && !localManda(st, id)) {
+    const rs = fromRemote(base, r.p);
+    if (!st || st.fim !== rs.fim || snapOf(st) !== snapOf(rs)) { st = rs; store.setItem(KEY(id), JSON.stringify(st)); }
+  }
+  sess = sessFor(base, st); S = st || fresh(sess);
+  if (S.fase === 'rest' && S.rest.fim <= Date.now()) endRest(true);
+  else render();
+  if (S.fase !== 'done') { keepAwake(); startTick(); }
+}
+
+
+/* core/events.js */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (S) { keepAwake(); draw(); } else home(); // na home: busca de novo os concluídos
+  checkUpdate();
+});
+async function copy(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const r = document.createRange(); r.selectNode($('#out')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
+  const b = $('#copy'); if (b) b.textContent = 'Copiado';
+}
+
+
+/* components/header.js */
+const BACK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const backBtn = () => `<button class="back" id="toHome" aria-label="Voltar para as sessões">${BACK}Sessões</button>`;
+function topBar() {
+  return `<div class="top">${backBtn()}<div class="who">${sess.nome}<small class="clock" id="clock"></small></div>
+    <button class="link" id="list">Exercícios</button></div>
+    <div class="rail">${sess.exercicios.map((e, i) => `<i class="${i === S.i && S.fase !== 'done' ? 'now' : ''}"><b style="width:${S.ex[i].skip ? 100 : Math.min(100, S.ex[i].sets.length / e.series * 100)}%"></b></i>`).join('')}</div>`;
+}
+
+function bindTop() { const l = $('#list'); if (l) l.onclick = list; const b = $('#toHome'); if (b) b.onclick = toHome; drawClock(); }
+
+/* components/set-input.js */
+function setInputs(e,x,d) {
+  return `      ${e.passo ? `<div class="field"><div class="lbl">${esc(unitLbl(e.unidade))}</div>
+        <button data-k="carga" data-d="-1" aria-label="Diminuir carga">−</button><div class="val num">${kg(d.carga)}</div><button data-k="carga" data-d="1" aria-label="Aumentar carga">+</button></div>`
+        : `<div class="bw">Peso corporal</div>`}
+      <div class="field"><div class="lbl">Repetições${per(e)}</div>
+        <button data-k="reps" data-d="-1" aria-label="Menos repetições">−</button><div class="val num">${d.reps}</div><button data-k="reps" data-d="1" aria-label="Mais repetições">+</button></div>
+      ${e.rir === '—' ? '' : `<div class="rir"><span>RIR</span>${[0, 1, 2, 3, 4, 5].map(r => `<button data-r="${r}" aria-pressed="${d.rir === r}" class="${d.rir === r ? 'on' : ''}">${r}${r === 5 ? '+' : ''}</button>`).join('')}</div>`}
+      <div class="done-sets">${x.sets.map((z, k) => `<button data-edit="${k}">${z.carga != null ? kg(z.carga) + '×' : ''}${z.reps}${z.rir != null ? ' @' + z.rir : ''}</button>`).join('')}</div>
+`;
+}
+function refreshInputs(button) {
+  const { k, d, r } = button.dataset;
+  const target = k ? `[data-k="${k}"][data-d="${d}"]` : `[data-r="${r}"]`;
+  setScreen();
+  $(target).focus({preventScroll:true});
+}
+function bindInputs(e,d) {
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+    const k = b.dataset.k, dir = +b.dataset.d;
+    d[k] = k === 'carga' ? Math.max(0, +(d.carga + dir * e.passo).toFixed(2)) : Math.max(0, d.reps + dir);
+    save(); refreshInputs(b);
   });
-  return L.join('\n');
+  app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = +b.dataset.r; d.rir = d.rir === r ? null : r; save(); refreshInputs(b); });
+  app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editSet(+b.dataset.edit));
 }
 
+/* components/bottom-sheet.js */
+/* ---------- folhas ---------- */
+function closeSheet() {
+  if (sheetEl.open) sheetEl.close();
+  sheetEl.replaceChildren();
+}
+sheetEl.addEventListener('cancel', ev => { ev.preventDefault(); closeSheet(); });
+function sheet(html) {
+  sheetEl.innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet">${html}</div></div>`;
+  sheetEl.setAttribute('aria-label',sheetEl.querySelector('h2')?.textContent || 'Opções');
+  if (!sheetEl.open) sheetEl.showModal();
+  $('#bg').onclick = ev => { if (ev.target.id === 'bg') closeSheet(); };
+}
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vid = slug => `<video class="demo" src="img/${slug}.mp4" ${RM ? 'controls' : 'autoplay loop'} muted playsinline preload="auto" aria-label="Animação da execução"></video>`;
+function demo() {
+  const e = E();
+  const alt = e.alt_slug, nomeAlt = (e.alternativa || '').split(/\s\d/)[0];
+  const render = qual => {
+    sheet(`<h2>${qual ? esc(nomeAlt) : e.nome}</h2>
+      ${alt ? `<div class="demo-tabs"><button id="d0" aria-pressed="${!qual}">Principal</button><button id="d1" aria-pressed="${!!qual}">Alternativa</button></div>` : ''}
+      ${vid(qual ? alt : e.slug)}
+      <p class="demo-cap">Em loop, sem som. Pontos de execução em Detalhes.</p>
+      <div class="row"><button id="x">Fechar</button></div>`);
+    $('#x').onclick = () => closeSheet();
+    if (alt) { $('#d0').onclick = () => render(0); $('#d1').onclick = () => render(1); }
+  };
+  render(0);
+}
+function info() {
+  const e = E();
+  sheet(`<h2>${esc(e.nome)}</h2>${e.slug ? vid(e.slug) : ''}<p><b>Critério</b>${esc(e.criterio)}</p>
+    ${e.aquecimento ? `<p><b>Aquecimento</b>${esc(e.aquecimento)}</p>` : ''}
+    ${e.alternativa ? `<p><b>Se doer ou estiver ocupado</b>${esc(e.alternativa)}</p>` : ''}
+    <p><b>Descanso</b>${mmss(e.descanso)}</p>
+    ${S.reduzida ? `<p><b>Versão reduzida de hoje</b>${esc(sess.reduzida)}</p>` : ''}
+    <div class="row"><button id="x">Fechar</button></div>`);
+  $('#x').onclick = () => closeSheet();
+}
+function note() {
+  const x = S.ex[S.i];
+  sheet(`<h2>Nota</h2><textarea aria-label="Nota do exercício" id="t" rows="3" placeholder="Máquina usada, dor, técnica">${esc(x.nota)}</textarea>
+    <div class="row"><button id="x">Cancelar</button><button class="pri" id="ok">Salvar nota</button></div>`);
+  $('#t').focus();
+  $('#x').onclick = () => closeSheet();
+  $('#ok').onclick = () => { x.nota = $('#t').value.trim(); save(); render(); };
+}
+function editSet(k) {
+  const e = E(), z = S.ex[S.i].sets[k];
+  if (!z) return;
+  const reviewing = S.fase === 'rest';
+  sheet(`<h2>Corrigir série ${k + 1}</h2><div class="edit3">
+    ${e.passo ? `<label>Carga<input id="c" inputmode="decimal" value="${kg(z.carga)}"></label>` : '<span></span>'}
+    <label>Reps<input id="r" inputmode="numeric" value="${z.reps}"></label>
+    <label>RIR<input id="i" inputmode="numeric" value="${z.rir ?? ''}"></label></div>
+    <div class="row">${reviewing ? '<button id="cancel">Cancelar</button>' : '<button class="warn" id="del">Apagar série</button>'}<button class="pri" id="ok">Salvar correção</button></div>`);
+  $('#ok').onclick = () => {
+    const loadText = e.passo ? $('#c').value.trim().replace(',', '.') : '0';
+    const reps = $('#r').value.trim(), rir = $('#i').value.trim();
+    if (!loadText || !Number.isFinite(+loadText) || +loadText < 0 ||
+        !reps || !Number.isSafeInteger(+reps) || +reps < 0 ||
+        (rir && (!Number.isInteger(+rir) || +rir < 0 || +rir > 5))) {
+      return alert('Confira a carga, as repetições e o RIR (0 a 5 ou vazio).');
+    }
+    if (e.passo) z.carga = +loadText;
+    z.reps = +reps; z.rir = rir ? +rir : null;
+    save(); render();
+  };
+  if (reviewing) { $('#cancel').onclick = closeSheet; return; }
+  $('#del').onclick = () => { if (!confirm('Apagar esta série?')) return; S.ex[S.i].sets.splice(k, 1); save(); render(); };
+}
+function list() {
+  sheet(`<h2>Exercícios</h2><div class="list">${sess.exercicios.map((e, i) =>
+    `<button data-go="${i}" class="${i === S.i ? 'cur' : ''}">${esc(e.nome)}<span>${S.ex[i].skip ? 'pulado' : `${S.ex[i].sets.length} de ${e.series}`}</span></button>`).join('')}</div>
+    <p class="sub" style="margin-top:12px;font-size:14px">Toque num exercício para ir para ele, por exemplo se o aparelho estiver ocupado.</p>
+    <div class="row"><button id="fin">Encerrar treino</button><button id="exitSession">Sair para sessões</button></div>
+    <div class="row" style="margin-top:28px"><button class="warn" id="wipe" style="background:none;border-color:transparent">Apagar progresso deste treino</button></div>`);
+  sheetEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+    if (S.fase === 'done') { S.fim = null; startTick(); }
+    const i = +b.dataset.go; S.ex[i].skip = false; S.i = i; S.draft = draftFor(i); S.rest = null; S.overFrom = null; S.fase = 'set'; save(); render();
+  });
+  $('#fin').onclick = () => { if (confirm('Encerrar o treino e gerar o resumo?')) { S.fase = 'done'; S.fim = Date.now(); S.rest = null; save(); render(); } };
+  sheetEl.querySelector('#exitSession').onclick = toHome;
+  $('#wipe').onclick = () => wipe(sess.id);
+}
+
+/* components/timer.js */
+/* ---------- tempo ---------- */
+function startTick() { clearInterval(tick); tick = setInterval(draw, 250); }
+function drawClock() {
+  const c = $('#clock'); if (!c || !S || !S.inicio) return;
+  if (S.enviadoFim != null && S.data !== today()) { c.textContent = `treino de ${ddmm(S.data)}${S.fim ? '' : ', corrigindo'}`; return; }
+  c.textContent = `${mmss(((S.fim || Date.now()) - S.inicio) / 1000)} de treino`;
+}
+function draw() {
+  if (!S) return;
+  drawClock();
+  if (S.fase === 'rest' && S.rest) {
+    const left = (S.rest.fim - Date.now()) / 1000;
+    if (left <= 0) {
+      if (!S.rest.beeped) { S.rest.beeped = true; alarm(); }
+      // Não feche uma correção em andamento ao zerar o relógio.
+      if (sheetEl.open) {
+        $('#left').textContent = '0:00';
+        return;
+      }
+      return endRest(true);
+    }
+    const l = $('#left'), f = $('#fill');
+    if (l) l.textContent = mmss(Math.ceil(left));
+    if (f) f.style.height = `${Math.min(100, left / S.rest.total * 100)}%`;
+  } else if (S.fase === 'set' && S.overFrom) {
+    const o = $('#over'); if (o) o.textContent = `Descanso acabou há ${mmss((Date.now() - S.overFrom) / 1000)}`;
+  }
+}
+
+/* services/audio.js */
+function unlockAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {} }
+function alarm() {
+  if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
+  if (!audio) return;
+  [0, .3, .6].forEach(dl => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + dl;
+    o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22);
+    o.start(t0); o.stop(t0 + .25); });
+}
+async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {} }
+
+/* services/remote.js */
 /* ---------- concluídos da semana: lidos do repo privado com a chave do celular ----------
-   Cache em localStorage (pe2:remoto:s{semana}) para funcionar sem internet. Nada disso vai para o HTML publicado. */
+   Cache em store (pe2:remoto:s{semana}) para funcionar sem internet. Nada disso vai para o HTML publicado. */
 const REM = `pe2:remoto:s${DATA.semana}`;
-const remoto = () => { try { return JSON.parse(localStorage.getItem(REM)) || {}; } catch (e) { return {}; } };
+function remoto() {
+  try {
+    const cache = JSON.parse(store.getItem(REM));
+    const itens = {};
+    for (const { id } of DATA.sessoes) {
+      const item = cache?.itens?.[id];
+      if (item && typeof item.data === 'string' && validPayload(item.p, id, DATA.semana)) itens[id] = item;
+    }
+    return { itens, em: typeof cache?.em === 'string' ? cache.em : null };
+  } catch { return {}; }
+}
 const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, '')), c => c.charCodeAt(0)));
 const snapOf = st => JSON.stringify(st.ex.map(x => [x.sets, x.skip, x.nota]));
 // treino concluído: os exercícios são os do que foi enviado (a ficha pode ter mudado depois)
@@ -445,13 +626,13 @@ function fromRemote(base, p) {
   return st;
 }
 function guardaRemoto(id, item) {
-  const c = remoto(); c.itens = c.itens || {}; c.itens[id] = item; localStorage.setItem(REM, JSON.stringify(c));
+  const c = remoto(); c.itens = c.itens || {}; c.itens[id] = item; store.setItem(REM, JSON.stringify(c));
 }
 let puxando = false, remErro = false;
 async function pullRemote() {
-  if (puxando || !localStorage.getItem(TOKEN) || !navigator.onLine) return false;
+  if (puxando || !store.getItem(TOKEN) || !navigator.onLine) return false;
   puxando = true;
-  const antes = localStorage.getItem(REM), velho = remoto().itens || {}, itens = {};
+  const antes = store.getItem(REM), velho = remoto().itens || {}, itens = {};
   try {
     const g = await gh('/contents/sessoes');
     if (!g.ok && g.status !== 404) throw new Error(g.status);
@@ -461,106 +642,47 @@ async function pullRemote() {
       if (itens[m[2]] && itens[m[2]].data > m[1]) continue; // dois no mesmo treino: vale o mais recente
       let p = velho[m[2]] && velho[m[2]].sha === f.sha ? velho[m[2]].p : null;
       if (!p) { const r = await gh(`/contents/${f.path}`); if (!r.ok) throw new Error(r.status); p = JSON.parse(unb64((await r.json()).content)); }
+      if (!validPayload(p, m[2], DATA.semana)) throw new Error('Resumo inválido');
       itens[m[2]] = { sha: f.sha, data: m[1], path: f.path, p };
     }
-    localStorage.setItem(REM, JSON.stringify({ em: new Date().toISOString(), itens }));
+    if (antes === store.getItem(REM)) store.setItem(REM, JSON.stringify({ em: new Date().toISOString(), itens }));
     remErro = false;
   } catch (e) { remErro = true; }
   puxando = false;
-  return remErro || antes !== localStorage.getItem(REM);
+  return remErro || antes !== store.getItem(REM);
 }
 
-/* ---------- apagar progresso (só deste celular; o que já foi enviado ao repositório fica) ---------- */
-function sessionMenu(id) {
-  const s = DATA.sessoes.find(x => x.id === id), d = load(id);
-  sheet(`<h2>${s.nome}</h2>
-    <p>Apaga as séries, notas e o pré-treino anotados neste celular, e tira da fila de envio. ${d && d.enviadoFim != null ? 'O que já foi enviado ao Arnold continua lá; se precisar corrigir, fale com ele.' : 'Nada deste treino foi enviado.'}</p>
-    <div class="row"><button id="x">Cancelar</button><button class="danger" id="wipe">Apagar progresso</button></div>`);
-  $('#x').onclick = () => sheetEl.innerHTML = '';
-  $('#wipe').onclick = () => wipe(id);
-}
-function wipe(id) {
-  const s = DATA.sessoes.find(x => x.id === id);
-  if (!confirm(`Apagar o progresso do ${s.nome}? As séries anotadas somem deste celular.`)) return;
-  clearInterval(tick); // nada mais pode salvar este treino depois de apagado
-  localStorage.removeItem(KEY(id));
-  setFila(fila().filter(x => !x.path.endsWith(`-${id}-s${DATA.semana}.json`)));
-  sheetEl.innerHTML = '';
-  if (sess && sess.id === id) toHome(); else home();
-}
 
-/* ---------- folhas ---------- */
-function sheet(html) {
-  sheetEl.innerHTML = `<div class="sheet-bg" id="bg"><div class="sheet">${html}</div></div>`;
-  $('#bg').onclick = ev => { if (ev.target.id === 'bg') sheetEl.innerHTML = ''; };
+/* services/sync.js */
+// Fila persistente: aceita semanas anteriores, mas nunca caminhos fora de sessoes/.
+function validPayload(p, id, week) {
+  return !!p && p.versao === 1 && p.treino === id && p.semana === week &&
+    /^[\w-]+$/.test(id) && Number.isInteger(week) && validDateKey(p.data) &&
+    Number.isFinite(Date.parse(p.inicio)) && Number.isFinite(Date.parse(p.fim)) &&
+    Array.isArray(p.exercicios) && p.exercicios.length > 0 &&
+    p.exercicios.every(x => x && typeof x.nome === 'string' &&
+      Array.isArray(x.executado) && x.executado.every(validSet));
 }
-const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const vid = slug => `<video class="demo" src="img/${slug}.mp4" ${RM ? 'controls' : 'autoplay loop'} muted playsinline preload="auto" aria-label="Animação da execução"></video>`;
-function demo() {
-  const e = E();
-  const alt = e.alt_slug, nomeAlt = (e.alternativa || '').split(/\s\d/)[0];
-  const render = qual => {
-    sheet(`<h2>${qual ? esc(nomeAlt) : e.nome}</h2>
-      ${alt ? `<div class="demo-tabs"><button id="d0" aria-pressed="${!qual}">Principal</button><button id="d1" aria-pressed="${!!qual}">Alternativa</button></div>` : ''}
-      ${vid(qual ? alt : e.slug)}
-      <p class="demo-cap">Em loop, sem som. Pontos de execução em Detalhes.</p>
-      <div class="row"><button id="x">Fechar</button></div>`);
-    $('#x').onclick = () => sheetEl.innerHTML = '';
-    if (alt) { $('#d0').onclick = () => render(0); $('#d1').onclick = () => render(1); }
-  };
-  render(0);
+function validQueued(item) {
+  try {
+    const p = JSON.parse(item.body);
+    return validPayload(p, p.treino, p.semana) &&
+      item.path === `sessoes/${p.data}-${p.treino}-s${p.semana}.json`;
+  } catch { return false; }
 }
-function info() {
-  const e = E();
-  sheet(`<h2>${e.nome}</h2>${e.slug ? vid(e.slug) : ''}<p><b>Critério</b>${esc(e.criterio)}</p>
-    ${e.aquecimento ? `<p><b>Aquecimento</b>${esc(e.aquecimento)}</p>` : ''}
-    ${e.alternativa ? `<p><b>Se doer ou estiver ocupado</b>${esc(e.alternativa)}</p>` : ''}
-    <p><b>Descanso</b>${mmss(e.descanso)}</p>
-    ${S.reduzida ? `<p><b>Versão reduzida de hoje</b>${esc(sess.reduzida)}</p>` : ''}
-    <div class="row"><button id="x">Fechar</button></div>`);
-  $('#x').onclick = () => sheetEl.innerHTML = '';
+function fila() {
+  const raw = store.getItem(FILA);
+  if (raw == null) return [];
+  let entries;
+  try { entries = JSON.parse(raw); } catch { entries = null; }
+  const ok = Array.isArray(entries) ? entries.filter(validQueued) : [];
+  if (!Array.isArray(entries) || ok.length !== entries.length) {
+    store.recover(FILA, raw);
+    if (ok.length) setFila(ok);
+  }
+  return ok;
 }
-function note() {
-  const x = S.ex[S.i];
-  sheet(`<h2>Nota</h2><textarea id="t" rows="3" placeholder="Máquina usada, dor, técnica">${esc(x.nota)}</textarea>
-    <div class="row"><button id="x">Cancelar</button><button class="pri" id="ok">Salvar nota</button></div>`);
-  $('#t').focus();
-  $('#x').onclick = () => sheetEl.innerHTML = '';
-  $('#ok').onclick = () => { x.nota = $('#t').value.trim(); save(); render(); };
-}
-function editSet(k) {
-  const e = E(), z = S.ex[S.i].sets[k];
-  sheet(`<h2>Corrigir série ${k + 1}</h2><div class="edit3">
-    ${e.passo ? `<label>Carga<input id="c" inputmode="decimal" value="${kg(z.carga)}"></label>` : '<span></span>'}
-    <label>Reps<input id="r" inputmode="numeric" value="${z.reps}"></label>
-    <label>RIR<input id="i" inputmode="numeric" value="${z.rir ?? ''}"></label></div>
-    <div class="row"><button class="warn" id="del">Apagar série</button><button class="pri" id="ok">Salvar correção</button></div>`);
-  $('#ok').onclick = () => {
-    if (e.passo) z.carga = parseFloat($('#c').value.replace(',', '.')) || z.carga;
-    z.reps = parseInt($('#r').value) || z.reps;
-    const ri = $('#i').value.trim(); z.rir = ri === '' ? null : parseInt(ri);
-    save(); render();
-  };
-  $('#del').onclick = () => { S.ex[S.i].sets.splice(k, 1); save(); render(); };
-}
-function list() {
-  sheet(`<h2>Exercícios</h2><div class="list">${sess.exercicios.map((e, i) =>
-    `<button data-go="${i}" class="${i === S.i ? 'cur' : ''}">${e.nome}<span>${S.ex[i].skip ? 'pulado' : `${S.ex[i].sets.length} de ${e.series}`}</span></button>`).join('')}</div>
-    <p class="sub" style="margin-top:12px;font-size:14px">Toque num exercício para ir para ele, por exemplo se o aparelho estiver ocupado.</p>
-    <div class="row"><button id="fin">Encerrar treino</button><button id="out">Sair para sessões</button></div>
-    <div class="row" style="margin-top:28px"><button class="warn" id="wipe" style="background:none;border-color:transparent">Apagar progresso deste treino</button></div>`);
-  sheetEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
-    const i = +b.dataset.go; S.ex[i].skip = false; S.i = i; S.draft = draftFor(i); S.rest = null; S.overFrom = null; S.fase = 'set'; save(); render();
-  });
-  $('#fin').onclick = () => { if (confirm('Encerrar o treino e gerar o resumo?')) { S.fase = 'done'; S.fim = Date.now(); S.rest = null; save(); render(); } };
-  $('#out').onclick = toHome;
-  $('#wipe').onclick = () => wipe(sess.id);
-}
-function bindTop() { const l = $('#list'); if (l) l.onclick = list; const b = $('#toHome'); if (b) b.onclick = toHome; drawClock(); }
-
-/* ---------- envio automático (repo privado no GitHub) ---------- */
-const fila = () => { try { return JSON.parse(localStorage.getItem(FILA)) || []; } catch (e) { return []; } };
-const setFila = f => localStorage.setItem(FILA, JSON.stringify(f));
+const setFila = f => store.setItem(FILA, JSON.stringify(f));
 const b64 = s => btoa(unescape(encodeURIComponent(s)));
 function payload() {
   return { versao: 1, semana: DATA.semana, bloco: DATA.bloco, treino: sess.id, nome: sess.nome, data: S.data,
@@ -576,24 +698,39 @@ function enqueue() {
   setFila(fila().filter(x => x.path !== path).concat([{ path, body: JSON.stringify(payload(), null, 2) }]));
 }
 async function gh(path, opt = {}) {
-  return fetch(`https://api.github.com/repos/${REPO}${path}`, { ...opt, headers: { Authorization: `Bearer ${localStorage.getItem(TOKEN)}`,
+  return fetch(`https://api.github.com/repos/${REPO}${path}`, { ...opt, headers: { Authorization: `Bearer ${store.getItem(TOKEN)}`,
     Accept: 'application/vnd.github+json', 'Content-Type': 'application/json', ...(opt.headers || {}) } });
 }
 let flushing = false;
 async function flush() {
   if (flushing || !fila().length) return drawSync();
-  if (!localStorage.getItem(TOKEN)) { syncState = { k: 'err', msg: 'Envio automático desligado' }; return drawSync(); }
+  if (!store.getItem(TOKEN)) { syncState = { k: 'err', msg: 'Envio automático desligado' }; return drawSync(); }
   if (!navigator.onLine) { syncState = { k: 'wait', msg: 'Sem internet. Envio quando a conexão voltar.' }; return drawSync(); }
   flushing = true; syncState = { k: 'wait', msg: 'Enviando para o Arnold' }; drawSync();
   try {
-    for (const item of fila()) {
+    while (fila().length) {
+      const item = fila()[0];
+      const same = x => x.path === item.path && x.body === item.body;
       const url = `/contents/${item.path}`;
-      let sha; const g = await gh(url); if (g.ok) sha = (await g.json()).sha; else if (g.status !== 404) throw new Error(g.status);
-      const r = await gh(url, { method: 'PUT', body: JSON.stringify({ message: `Treino ${item.path}`, content: b64(item.body), ...(sha ? { sha } : {}) }) });
-      if (!r.ok) throw new Error(r.status);
-      setFila(fila().filter(x => x.path !== item.path));
-      try { const p = JSON.parse(item.body), m = item.path.match(/(\d{4}-\d{2}-\d{2})-/);
-        if (p.semana === DATA.semana) guardaRemoto(p.treino, { sha: (await r.json()).content.sha, data: m ? m[1] : p.data, path: item.path, p }); } catch (e) {}
+      const g = await gh(url);
+      if (!g.ok && g.status !== 404) throw new Error(g.status);
+      const prior = g.ok ? await g.json() : {};
+      // A correção substitui o item antigo; a exclusão retira-o da fila.
+      if (!fila().some(same)) continue;
+      const content = b64(item.body);
+      let sha = prior.sha;
+      // A resposta de um PUT anterior pode ter se perdido mesmo após o commit.
+      if (prior.content?.replace(/\s/g, '') !== content) {
+        const r = await gh(url, { method: 'PUT', body: JSON.stringify({
+          message: `Treino ${item.path}`, content, ...(sha ? { sha } : {}) }) });
+        if (!r.ok) throw new Error(r.status);
+        sha = (await r.json()).content?.sha;
+      }
+      const current = fila();
+      if (!current.some(same)) continue;
+      setFila(current.filter(x => !same(x)));
+      const p = JSON.parse(item.body);
+      if (p.semana === DATA.semana) guardaRemoto(p.treino, { sha, data: p.data, path: item.path, p });
     }
     syncState = { k: 'ok', msg: 'Enviado. O Arnold registra e te responde.' };
   } catch (e) {
@@ -604,73 +741,41 @@ async function flush() {
 }
 function drawSync() {
   const el = $('#sync'); if (!el) return;
-  if (syncState.k === 'resend' && !fila().length) {
-    el.className = 'sync wait'; el.innerHTML = `<i></i><span>${esc(syncState.msg)}</span><button id="retry">Enviar de novo</button>`;
+  if (S && S.enviadoFim != null && (S.enviadoFim !== S.fim || S.enviadoSnap !== snap())) {
+    el.className = 'sync wait'; el.innerHTML = `<i></i><span>Este treino mudou. Substituir a versão anterior?</span><button id="retry">Enviar de novo</button>`;
     $('#retry').onclick = confirmResend; return;
   }
   const k = fila().length ? syncState.k : (syncState.k === 'idle' ? 'ok' : syncState.k);
   const msg = syncState.msg || (fila().length ? 'Na fila para envio' : 'Enviado');
-  el.className = `sync ${k}`; el.innerHTML = `<i></i><span>${esc(msg)}</span>${k === 'ok' ? '' : '<button id="retry">' + (localStorage.getItem(TOKEN) ? 'Tentar de novo' : 'Ligar') + '</button>'}`;
-  const r = $('#retry'); if (r) r.onclick = () => localStorage.getItem(TOKEN) ? flush() : config();
+  el.className = `sync ${k}`; el.innerHTML = `<i></i><span>${esc(msg)}</span>${k === 'ok' ? '' : '<button id="retry">' + (store.getItem(TOKEN) ? 'Tentar de novo' : 'Ligar') + '</button>'}`;
+  const r = $('#retry'); if (r) r.onclick = () => store.getItem(TOKEN) ? flush() : config();
 }
 function config() {
-  const has = !!localStorage.getItem(TOKEN);
+  const has = !!store.getItem(TOKEN);
   sheet(`<h2>Envio automático</h2>
     <p>Ao terminar o treino, o resultado vai direto para o Arnold. Para isso o app precisa de uma chave do GitHub que só consegue gravar no repositório de treinos. Ela fica guardada só neste celular.</p>
-    <input id="tk" placeholder="${has ? 'Chave salva. Cole outra para trocar' : 'Cole a chave aqui (github_pat_…)'}" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <input id="tk" type="password" aria-label="Chave de envio" placeholder="${has ? 'Chave salva. Cole outra para trocar' : 'Cole a chave aqui (github_pat_…)'}" autocomplete="off" autocapitalize="off" spellcheck="false">
     <p id="msg" class="sub"></p>
     <div class="row">${has ? '<button class="warn" id="off">Desligar</button>' : '<button id="x">Cancelar</button>'}<button class="pri" id="ok">Testar e salvar</button></div>`);
-  const x = $('#x'); if (x) x.onclick = () => sheetEl.innerHTML = '';
-  const off = $('#off'); if (off) off.onclick = () => { localStorage.removeItem(TOKEN); render(); };
+  const x = $('#x'); if (x) x.onclick = () => closeSheet();
+  const off = $('#off'); if (off) off.onclick = () => { store.removeItem(TOKEN); render(); };
   $('#ok').onclick = async () => {
     const v = $('#tk').value.trim(); if (!v) return;
-    $('#msg').textContent = 'Testando…';
+    const msg = $('#msg'), ok = $('#ok'); ok.disabled = true; msg.textContent = 'Testando…';
     try {
       const r = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${v}`, Accept: 'application/vnd.github+json' } });
       const j = r.ok ? await r.json() : null;
       if (!r.ok || !j.permissions || !j.permissions.push) throw new Error(r.status);
-      localStorage.setItem(TOKEN, v); $('#msg').textContent = 'Funcionou. Envio automático ligado.';
-      setTimeout(() => { render(); flush(); }, 700);
-    } catch (e) { $('#msg').textContent = 'Essa chave não tem acesso de escrita ao repositório treino-dados. Confira o passo "Repository access" e "Contents: Read and write".'; }
+      if (!msg.isConnected) return;
+      msg.textContent = store.setItem(TOKEN, v) ? 'Funcionou. Envio automático ligado.' : 'Envio ativo somente nesta aba.';
+      setTimeout(() => { if (msg.isConnected) render(); }, 700);
+    } catch (e) { ok.disabled = false; msg.textContent = 'Essa chave não tem acesso de escrita ao repositório treino-dados. Confira o passo "Repository access" e "Contents: Read and write".'; }
   };
 }
-addEventListener('online', () => flush());
+addEventListener('online', async () => { await flush(); if (!sess) home(); });
 
-/* ---------- tempo ---------- */
-function startTick() { clearInterval(tick); tick = setInterval(draw, 250); }
-function drawClock() {
-  const c = $('#clock'); if (!c || !S || !S.inicio) return;
-  if (S.enviadoFim != null && S.data !== today()) { c.textContent = `treino de ${ddmm(S.data)}${S.fim ? '' : ', corrigindo'}`; return; }
-  c.textContent = `${mmss(((S.fim || Date.now()) - S.inicio) / 1000)} de treino`;
-}
-function draw() {
-  if (!S) return;
-  drawClock();
-  if (S.fase === 'rest' && S.rest) {
-    const left = (S.rest.fim - Date.now()) / 1000;
-    if (left <= 0) { if (!S.rest.beeped) { S.rest.beeped = true; alarm(); } return endRest(true); }
-    const l = $('#left'), f = $('#fill');
-    if (l) l.textContent = mmss(Math.ceil(left));
-    if (f) f.style.height = `${Math.min(100, left / S.rest.total * 100)}%`;
-  } else if (S.fase === 'set' && S.overFrom) {
-    const o = $('#over'); if (o) o.textContent = `Descanso acabou há ${mmss((Date.now() - S.overFrom) / 1000)}`;
-  }
-}
-function unlockAudio() { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume(); } catch (e) {} }
-function alarm() {
-  if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
-  if (!audio) return;
-  [0, .3, .6].forEach(dl => { const o = audio.createOscillator(), g = audio.createGain(), t0 = audio.currentTime + dl;
-    o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
-    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .22);
-    o.start(t0); o.stop(t0 + .25); });
-}
-async function keepAwake() { try { if ('wakeLock' in navigator && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => wake = null); } } catch (e) {} }
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible') return;
-  if (S) { keepAwake(); draw(); } else home(); // na home: busca de novo os concluídos
-  checkUpdate();
-});
+
+/* services/update.js */
 /* atualização: o atalho do iPhone volta da memória com a versão velha; compara com a publicada e recarrega.
    Só recarrega fora da série/descanso (o progresso está salvo, mas não interrompe o treino). */
 let novaVersao = false;
@@ -682,13 +787,210 @@ async function checkUpdate() {
     if (m && m[1] !== BUILD && !/^__/.test(BUILD)) { novaVersao = true; atualizaSePuder(); }
   } catch (e) {}
 }
-function atualizaSePuder() { if (novaVersao && (!S || S.fase === 'pre' || S.fase === 'done')) location.reload(); }
-async function copy(t) {
-  try { await navigator.clipboard.writeText(t); }
-  catch (e) { const r = document.createRange(); r.selectNode($('#out')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); }
-  const b = $('#copy'); if (b) b.textContent = 'Copiado';
+function atualizaSePuder() { if (!store.volatile && !sheetEl.open && novaVersao && (!S || S.fase === 'pre' || S.fase === 'done')) location.reload(); }
+
+/* screens/home.js */
+function home() {
+  sess = null; S = null; clearInterval(tick);
+  if (novaVersao && !store.volatile && !sheetEl.open) return location.reload();
+  if (location.hash) history.replaceState(null, '', BASE);
+  drawHome();
+  pullRemote().then(mudou => { if (mudou && !sess) drawHome(); });
+}
+function drawHome() {
+  const rem = remoto().itens || {};
+  let completed = 0;
+  const rows = DATA.sessoes.map(s => {
+    const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0, r = rem[s.id];
+    const tot = sessFor(s, d).exercicios.reduce((a, e) => a + e.series, 0);
+    // o repositório vale para "concluído"; progresso local não enviado continua como "continuar"
+    const andando = d && !d.fim && d.inicio, feito = !andando && r && !(d && d.fim && d.enviadoFim == null);
+    if (!andando && (feito || d?.fim)) completed++;
+    const st = andando ? `${r ? 'editando' : 'continuar'}, ${n} de ${tot} séries` : feito ? `concluído ${ddmm(r.data)}`
+      : d && d.fim ? 'feito, toque para exportar' : s.duracao;
+    const main = `<button data-s="${s.id}" class="${andando ? 'resume' : feito ? 'feito' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
+    return d && (d.inicio || d.fim) ? `<div class="card">${main}<button class="more" data-m="${s.id}" aria-label="Opções do ${s.nome}">⋯</button></div>` : main;
+  }).join('');
+  app.innerHTML = `<div class="screen home">
+    <div class="eyebrow">${esc(String(DATA.bloco ?? "").replace(/^b(\d+)-/, 'Bloco $1 · ').replaceAll('-', ' '))}</div>
+    <h1 class="h">Semana ${DATA.semana}</h1>
+    <p class="sub">${completed} de ${DATA.sessoes.length} treinos concluídos</p>
+    <progress class="meter" aria-label="Treinos concluídos" value="${completed}" max="${DATA.sessoes.length}"></progress><div class="sessions">${rows}</div>
+    <div style="margin-top:auto;padding-top:24px"><button class="link" id="cfg">${store.getItem(TOKEN) ? 'Envio automático ligado' : 'Ligar envio automático'}</button>
+    ${fila().length ? `<p class="sub" style="font-size:13px">${fila().length} na fila de envio.</p>` : ''}
+    ${!store.getItem(TOKEN) ? '<p class="sub" style="font-size:13px">Ligue o envio automático para ver aqui os treinos já registrados na semana.</p>'
+      : remErro ? `<p class="sub" style="font-size:13px">Sem acesso ao GitHub agora${remoto().em ? `; concluídos da consulta de ${ddmm(remoto().em.slice(0, 10))} às ${hhmm(remoto().em)}` : ''}.</p>` : ''}
+    <p class="sub" style="font-size:13px">Fichas atualizadas em ${DATA.atualizado}.</p></div></div>`;
+  app.querySelectorAll('[data-s]').forEach(b => b.onclick = () => openSession(b.dataset.s));
+  app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => sessionMenu(b.dataset.m));
+  $('#cfg').onclick = config;
+  if (!flushing && fila().length) flush().then(() => {
+    if (!sess && !fila().length) drawHome();
+  });
 }
 
+/* ---------- apagar progresso (só deste celular; o que já foi enviado ao repositório fica) ---------- */
+function sessionMenu(id) {
+  const s = DATA.sessoes.find(x => x.id === id), d = load(id);
+  sheet(`<h2>${s.nome}</h2>
+    <p>Apaga as séries, notas e o pré-treino anotados neste celular, e tira da fila de envio. ${d && d.enviadoFim != null ? 'O que já foi enviado ao Arnold continua lá; se precisar corrigir, fale com ele.' : 'Nada deste treino foi enviado.'}</p>
+    <div class="row"><button id="x">Cancelar</button><button class="danger" id="wipe">Apagar progresso</button></div>`);
+  $('#x').onclick = () => closeSheet();
+  $('#wipe').onclick = () => wipe(id);
+}
+function wipe(id) {
+  const s = DATA.sessoes.find(x => x.id === id);
+  if (!confirm(`Apagar o progresso do ${s.nome}? As séries anotadas somem deste celular.`)) return;
+  clearInterval(tick); // nada mais pode salvar este treino depois de apagado
+  store.removeItem(KEY(id));
+  setFila(fila().filter(x => !x.path.endsWith(`-${id}-s${DATA.semana}.json`)));
+  closeSheet();
+  if (sess && sess.id === id) toHome(); else home();
+}
+
+
+/* screens/preparation.js */
+function pre() {
+  const lomb = S.lombar;
+  const reduz = S.sono !== '' && S.sono < 6 || lomb != null && lomb >= 3;
+  const verdict = lomb != null && lomb >= 5 ? ['Não treine pernas hoje', 'Lombar 5 ou mais. Se tiver irradiação, formigamento ou fraqueza na perna, procure atendimento antes de treinar.']
+    : reduz ? ['Versão reduzida', sess.reduzida] : ['Treino normal', `Duração prevista: ${sess.duracao}.`];
+  if (reduz !== S.reduzida) { S.reduzida = reduz; save(); }
+  app.innerHTML = `<div class="screen pre">
+    <div class="top">${backBtn()}</div>
+    <h1 class="h">${sess.nome}</h1><p class="sub">Antes de começar</p>
+    <div class="q"><div>Quantas horas você dormiu?</div><div class="chips" id="sono">${[5, 6, 7, 8, 9].map(h => `<button data-v="${h}" aria-pressed="${S.sono === h}" class="${S.sono === h ? 'on' : ''}">${h}${h === 9 ? '+' : ''}</button>`).join('')}</div></div>
+    <div class="q"><div>Dor na lombar agora, de 0 a 10</div><div class="chips" id="lomb">${[0, 1, 2, 3, 4, 5].map(v => `<button data-v="${v}" aria-pressed="${lomb === v}" class="${lomb === v ? 'on' : ''}">${v}${v === 5 ? '+' : ''}</button>`).join('')}</div></div>
+    <div class="verdict"><b>${verdict[0]}</b>${esc(verdict[1])}</div>
+    <div style="margin-top:auto;padding-top:20px"><button class="go" id="start">Começar treino<small>${esc(E(0).nome)}</small></button></div></div>`;
+  $('#toHome').onclick = toHome;
+  $('#sono').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.sono = +b.dataset.v; save(); pre(); $(`#${ev.currentTarget.id} [data-v="${b.dataset.v}"]`).focus({preventScroll:true}); } };
+  $('#lomb').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.lombar = +b.dataset.v; save(); pre(); $(`#${ev.currentTarget.id} [data-v="${b.dataset.v}"]`).focus({preventScroll:true}); } };
+  $('#start').onclick = () => { unlockAudio(); S.inicio = Date.now(); S.fase = 'set'; S.i = 0; S.draft = draftFor(0); save(); render(); };
+}
+
+
+/* screens/workout.js */
+function setScreen() {
+  const e = E(), x = S.ex[S.i], j = x.sets.length, d = S.draft || (S.draft = draftFor(S.i));
+  const extra = j >= e.series;
+  const overLeft = S.overFrom ? (Date.now() - S.overFrom) / 1000 : null;
+  const after = (() => { if (j + 1 < e.series) return `descansar ${mmss(e.descanso)}`;
+    const k = (() => { for (let t = 1; t < sess.exercicios.length; t++) { const q = (S.i + t) % sess.exercicios.length; if (!isDone(q)) return q; } return null; })();
+    return k == null ? 'última série do treino' : `descansar ${mmss(e.descanso)}, depois ${esc(E(k).nome)}`; })();
+  app.innerHTML = `<div class="screen workout">${topBar()}
+    ${overLeft != null ? `<div class="over" id="over">Descanso acabou há ${mmss(overLeft)}</div>` : ''}
+    <div class="eyebrow">Exercício ${S.i+1} de ${sess.exercicios.length}</div>
+    <div class="exname">${esc(e.nome)}</div>
+    <div class="setno">${extra ? `Série extra (${j + 1})` : `Série ${j + 1} de ${e.series}`}</div>
+    <div class="goal">Meta: <b>${esc(e.reps)} reps</b>, RIR <b>${esc(e.rir)}</b>${e.carga != null ? `, <b>${kg(e.carga)} ${esc(e.unidade)}</b>` : ''}${S.reduzida ? '. Hoje: versão reduzida, RIR 4' : ''}</div>
+    ${j === 0 && e.aquecimento ? `<div class="warm">Aquecimento antes, não conta como série: ${esc(e.aquecimento)}</div>` : ''}
+    <div class="inputs">
+      ${setInputs(e,x,d)}
+      <button class="go" id="done">Série feita<small>${after}</small></button>
+      <div class="minor">${e.slug ? `<button id="demo">Execução</button>` : ''}<button id="info">Detalhes</button><button id="note">${x.nota ? 'Nota ✓' : 'Nota'}</button><button id="skip">${extra ? 'Encerrar exercício' : 'Pular exercício'}</button></div>
+    </div></div>`;
+  bindTop();
+  bindInputs(e,d);
+  $('#done').onclick = finishSet;
+  $('#info').onclick = info;
+  if ($('#demo')) $('#demo').onclick = demo;
+  $('#note').onclick = note;
+  $('#skip').onclick = () => {
+    if (!extra && !confirm(`Pular ${esc(e.nome)}? As séries feitas ficam salvas.`)) return;
+    x.skip = !extra; if (extra) x.skip = false; advance(true);
+  };
+}
+
+
+/* screens/rest.js */
+function restScreen() {
+  const r = S.rest, n = E(r.next), sameEx = r.next === S.i, j = S.ex[r.next].sets.length;
+  const nd = sameEx ? S.ex[S.i].sets[S.ex[S.i].sets.length - 1] : null;
+  const carga = n.carga == null ? 'peso corporal' : `${kg(nd ? nd.carga : n.carga)} ${esc(n.unidade)}`;
+  app.innerHTML = `<div class="screen rest"><div class="fill" id="fill"></div>${topBar()}
+    <div class="cap">Descanso</div>
+    <div class="big num" id="left" role="timer">${mmss(r.total)}</div>
+    <div class="next"><small>${sameEx ? 'A seguir' : 'Próximo exercício'}</small><b>${esc(n.nome)}</b>Série ${j + 1} de ${n.series}, ${carga}, ${esc(n.reps)} reps</div>
+    <div class="adj"><button id="m15">−15 s</button><button id="p15">+15 s</button><button class="skip" id="now">Começar agora</button></div>
+    <button id="review">Revisar última série · ${esc(E().nome)}</button>
+    ${!sameEx && S.ex[S.i].sets.length >= E().series ? `<div class="minor" style="justify-content:center"><button id="more">Fazer mais uma série de ${esc(E().nome)}</button></div>` : ''}
+  </div>`;
+  bindTop();
+  $('#review').onclick = () => editSet(S.ex[S.i].sets.length - 1);
+  $('#m15').onclick = () => { r.fim -= 15000; r.beeped = false; save(); draw(); };
+  $('#p15').onclick = () => { r.fim += 15000; r.total += 15; r.beeped = false; save(); draw(); };
+  $('#now').onclick = () => endRest(false);
+  const more = $('#more'); if (more) more.onclick = () => { S.rest = null; S.draft = draftFor(S.i); S.fase = 'set'; save(); render(); };
+  draw();
+}
+
+
+/* screens/summary.js */
+function doneScreen() {
+  clearInterval(tick);
+  // correção de treino de outro dia: a duração é a do treino, não a do tempo até a correção
+  if (S.enviadoFim != null && S.data !== today() && S.fim !== S.enviadoFim) { S.fim = S.enviadoFim; save(); }
+  const t = summary();
+  const sets = S.ex.flatMap(x => x.sets);
+  const planned = sess.exercicios.reduce((sum,e) => sum + e.series, 0);
+  const reps = sets.reduce((sum,z) => sum + z.reps, 0);
+  const volume = sets.reduce((sum,z) => sum + (z.carga ?? 0) * z.reps, 0);
+  app.innerHTML = `<div class="screen summary">${topBar()}
+    <h1 class="h">Treino feito</h1><p class="sub">${S.data !== today() ? `Em ${ddmm(S.data)}, ` : ''}${Math.round((S.fim - S.inicio) / 60000)} minutos. Para corrigir, toque em Voltar ao treino.</p>
+    <div class="stats"><span><b>${sets.length} / ${planned}</b> séries</span><span><b>${reps}</b> repetições</span></div>
+    ${volume ? `<p class="sub">Volume: ${volume.toLocaleString('pt-BR')} kg (carga anotada × reps, sem peso corporal ou multiplicação por lado).</p>` : ''}
+    <div role="status" class="sync" id="sync"></div>
+    <pre class="out" id="out">${esc(t)}</pre>
+    <div style="margin-top:auto;padding-top:16px"><button class="go" id="fim">Pronto<small>Voltar às sessões</small></button>
+    <div class="minor"><button id="share">Compartilhar</button><button id="copy">Copiar</button><button id="reopen">Voltar ao treino</button></div></div></div>`;
+  bindTop();
+  $('#share').onclick = async () => { if (navigator.share) { try { await navigator.share({ text: t }); } catch (e) {} } else copy(t); };
+  $('#copy').onclick = () => copy(t);
+  $('#reopen').onclick = () => { S.fim = null; S.fase = 'set'; const k = nextIdx(); S.i = k ?? S.i; S.draft = draftFor(S.i); save(); render(); startTick(); };
+  $('#fim').onclick = toHome;
+  if (S.enviadoFim == null) { enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save(); }
+  else if (!fila().length) syncState = { k: 'idle', msg: '' };
+  drawSync(); flush();
+}
+
+/* envio repetido: só com confirmação */
+const snap = () => snapOf(S);
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function confirmResend() {
+  const mudou = S.enviadoSnap !== snap();
+  const antes = Math.round((S.enviadoFim - S.inicio) / 60000), agora = Math.round((S.fim - S.inicio) / 60000);
+  const outroFim = antes !== agora;
+  sheet(`<h2>Enviar de novo?</h2>
+    <p>Este treino já foi enviado (fim às ${hhmm(S.enviadoFim)}, ${antes} min). Enviar de novo substitui o anterior, e o Arnold registra como correção.</p>
+    <p><b>O que mudou</b>${mudou ? 'Séries, RIR ou notas foram alterados.' : 'Nenhuma série, RIR ou nota mudou.'}${outroFim ? ` A duração passaria de ${antes} para ${agora} min.` : ''}</p>
+    <div class="row" style="flex-direction:column;gap:8px">
+      ${outroFim ? `<button class="pri" id="keep">Enviar mantendo ${antes} min</button><button id="new">Enviar com ${agora} min</button>` : '<button class="pri" id="new">Enviar de novo</button>'}
+      <button id="x">Cancelar</button></div>`);
+  const go = keepFim => {
+    if (keepFim) S.fim = S.enviadoFim;
+    enqueue(); S.enviadoFim = S.fim; S.enviadoSnap = snap(); save();
+    closeSheet(); syncState = { k: 'idle' }; render();
+  };
+  const k = $('#keep'); if (k) k.onclick = () => go(true);
+  $('#new').onclick = () => go(false);
+  $('#x').onclick = () => { closeSheet(); };
+}
+
+function summary() {
+  const min = Math.round(((S.fim || Date.now()) - (S.inicio || Date.now())) / 60000);
+  const L = [`${sess.nome}, semana ${DATA.semana}, ${S.data}, ${min} min${S.reduzida ? ', versão reduzida' : ''}`,
+    `Antes: sono ${S.sono} h, lombar ${S.lombar ?? 'não informado'}`];
+  sess.exercicios.forEach((e, i) => {
+    const x = S.ex[i];
+    const sets = x.sets.map(z => `${z.carga != null ? kg(z.carga) + '×' : ''}${z.reps}${z.rir != null ? ' RIR ' + z.rir : ''}`).join(', ');
+    L.push(`${e.nome} (prescrito ${e.carga != null ? kg(e.carga) + ' ' + e.unidade : 'PC'}): ${sets || 'não feito'}${x.nota ? '. Nota: ' + x.nota : ''}`);
+  });
+  return L.join('\n');
+}
+
+
+/* main.js */
 /* início: link direto #s=id abre a sessão com a home atrás, para o voltar cair na home e não fora do app */
 (() => {
   const id = hashId();
@@ -698,6 +1000,7 @@ async function copy(t) {
   history.replaceState(null, '', BASE);
   openSession(id);
 })();
+
 </script>
 </body>
 </html>
