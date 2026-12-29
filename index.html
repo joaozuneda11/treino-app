@@ -169,6 +169,8 @@ body:has(#sheet[open]) {overflow:hidden}
 .demo {display:block;width:100%;max-width:420px;aspect-ratio:1;object-fit:contain;border-radius:12px;margin:10px auto}
 .demo-cap {text-align:center}
 
+#fixedLoad {width:6rem;min-height:48px;background:var(--paper);color:var(--ink);border:1px solid var(--steel);border-radius:8px;text-align:center}
+
 /* styles/responsive.css */
 /* Seis alvos de 48 px; em janelas menores usar duas linhas. */
 @media (max-width:319px) {
@@ -213,8 +215,8 @@ body:has(#sheet[open]) {overflow:hidden}
 <dialog id="sheet"></dialog>
 <script>
 "use strict";
-const DATA = {"semana": 9, "bloco": "b01-oito-categorias", "atualizado": "2026-12-28", "checklist": "Sono ≥ 6 h e lombar ≤ 1 → normal. Sono < 6 h por 2–3 noites, lombar 3–4 ou cansaço claro → reduzida. Sinal de alerta (irradiação, formigamento, fraqueza na perna) ou panturrilha com inchaço/calor → não treine.", "sessoes": [{"id": "upper-a", "nome": "Upper A", "duracao": "60–65 min", "reduzida": "Supino 3 × 6–8 com 80, remada 3 × 8–12 com 20, desenvolvimento 2 × 8–12 com 14, barra fixa 3 × 5, casulo + crunch 2 × 20 + 10. RIR 4.", "exercicios": [{"nome": "Supino reto (barra)", "cat": "empurrar-horizontal", "series": 4, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 150, "criterio": "Mantém 85 (semana 8: 8, 8, 8, 6 RIR 1). 4 × 8 com RIR ≥ 2 em duas sessões seguidas → 90. 1ª série abaixo de 6 → termine com 80.", "aquecimento": "30×8 · 45×5 · 60×3 · 75×2", "alternativa": "Supino com halteres"}, {"nome": "Remada halteres, peito apoiado", "cat": "puxar-horizontal", "series": 4, "reps": "8–12", "carga": 22, "unidade": "kg/halter", "passo": 2, "rir": "2 (0–1 na última)", "descanso": 105, "criterio": "Mantém 22 (fez 12, 12, 10, 8). 12 nas 4 → 24. 1ª série abaixo de 8 → 20.", "aquecimento": "14/halter × 8", "alternativa": "Máquina com apoio no peito"}, {"nome": "Desenvolvimento sentado (halteres)", "cat": "empurrar-vertical", "series": 3, "reps": "8–12", "carga": 16, "unidade": "kg/halter", "passo": 2, "rir": "2–3", "descanso": 105, "criterio": "Mantém 16 (fez 12, 12, 10). 3 × 12 com RIR ≥ 2 → 18.", "aquecimento": "12/halter × 8", "alternativa": "Máquina de desenvolvimento"}, {"nome": "Barra fixa supinada", "cat": "puxar-vertical", "series": 4, "reps": "7", "carga": null, "unidade": "PC", "passo": 0, "rir": "2 nas 3 primeiras, 1 na última", "descanso": 180, "criterio": "Fez 7, 7, 6, 3. Descanso 3 min e folga de 2 nas primeiras para a 4ª não desabar. Meta: nenhuma série abaixo de 5. 4 × 7 → meta 4 × 8.", "aquecimento": "3 reps", "alternativa": "Puxada alta supinada"}, {"nome": "Abdominal casulo com anilha + crunch", "cat": "complemento", "series": 3, "reps": "20 + 10", "carga": 5, "unidade": "kg", "passo": 0, "rir": "2–3", "descanso": 60, "criterio": "Casulo com anilha no peito (20) emendado com crunch (10). Pés sem tocar o chão entre as reps. Lombar incomoda → só o crunch.", "aquecimento": "", "alternativa": "Crunch sem anilha 3 × 15", "slug": "abdominal-casulo-anilha"}]}, {"id": "lower-a", "nome": "Lower A", "duracao": "60–70 min", "reduzida": "Agachamento 2 × 8 com 80 (RIR 4), RDL 2 × 8 com 55, leg press 45° 2 × 10–12 com 100, flexora 2 × 10–12 com 45, Pallof press 2 × 10/lado (ou prancha lateral 2 × 30 s).", "exercicios": [{"nome": "Agachamento livre, barra alta", "cat": "agachamento-joelho", "series": 3, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 180, "criterio": "Sobe para 85 (semana 8: 3 × 8 RIR 2, lombar 0). 1ª série com RIR abaixo de 2 → faça as outras com 80. Dor > 3/10: pare e troque por goblet.", "aquecimento": "25×8 · 40×5 · 55×3 · 70×2 · 80×1", "alternativa": "Goblet com halter de 30"}, {"nome": "RDL (barra)", "cat": "dobradica-quadril", "series": 3, "reps": "8", "carga": 60, "unidade": "kg", "passo": 5, "rir": "3 (teto)", "descanso": 120, "criterio": "Sobe para 60 (posterior resolvida). Pare em 8 mesmo com folga. Lombar 2/10 → volta a 55; 3/10 → troque por elevação pélvica.", "aquecimento": "30×8 · 45×3", "alternativa": "Elevação pélvica com barra"}, {"nome": "Leg press 45°, pés altos", "cat": "agachamento-quadril", "series": 3, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "2–3", "descanso": 120, "criterio": "Sobe para 110 (fez 3 × 12 RIR 2 com 100). Conte as anilhas antes da 1ª série.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Leg press horizontal com pés altos"}, {"nome": "Flexora do Lower A", "cat": "flexao-joelho", "series": 3, "reps": "10–12", "carga": 50, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 90, "criterio": "Mantém 50 (fez 3 × 12 RIR 2). 3 × 12 com RIR ≥ 2 de novo → 55. Anote qual máquina (cadeira ou mesa). Lombar 2/10: pare em 2 séries.", "aquecimento": "metade da carga × 12", "alternativa": "A outra flexora"}, {"nome": "Pallof press (cabo)", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "cabo", "passo": 0, "rir": "—", "descanso": 60, "criterio": "De lado para a polia, cabo na altura do peito. Empurra à frente, segura 2 s, tronco e quadril não giram. Carga leve: se o tronco gira, baixe. Anote a carga da polia.", "aquecimento": "", "alternativa": "Prancha lateral 3 × 30–40 s/lado (polia ocupada)", "slug": "pallof-press-cabo", "alt_slug": "prancha-lateral"}]}, {"id": "upper-b", "nome": "Upper B", "duracao": "40–50 min", "reduzida": "Desenvolvimento 2 × 5 com 35, supino inclinado 1 × 8 com 55, puxada 1 × 10 com 40, serrote 1 × 10/lado com 18, prancha 1 × 20 s. RIR 4.", "exercicios": [{"nome": "Desenvolvimento em pé (barra)", "cat": "empurrar-vertical", "series": 3, "reps": "5–7", "carga": 40, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 150, "criterio": "Semana leve de propósito: fique em 40 mesmo sobrando. 1ª série com RIR abaixo de 3 → 35.", "aquecimento": "20×8 · 30×5 · 35×2", "alternativa": "Sentado com halteres ou máquina"}, {"nome": "Supino inclinado ~30° (barra)", "cat": "empurrar-horizontal", "series": 2, "reps": "8–10", "carga": 55, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 55 mesmo sobrando. RIR abaixo de 3 → 50.", "aquecimento": "20×10 · 35×6 · 45×3", "alternativa": "Halteres no mesmo ângulo"}, {"nome": "Puxada alta, pegada neutra", "cat": "puxar-vertical", "series": 2, "reps": "10–12", "carga": 40, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 40 mesmo sobrando. Desça controlando.", "aquecimento": "leve × 10", "alternativa": "Barra fixa pronada 2 × 3–4, longe da falha"}, {"nome": "Remada serrote", "cat": "puxar-horizontal", "series": 2, "reps": "10–12/lado", "carga": 18, "unidade": "kg/halter", "passo": 2, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 18. Lombar reclamar → polia baixa sentada.", "aquecimento": "12 × 8", "alternativa": "Remada na polia baixa sentada"}, {"nome": "Prancha RKC", "cat": "complemento", "series": 2, "reps": "20–30 s", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "Anote os segundos no campo de repetições. Glúteo apertado, costelas para baixo; pare quando o quadril cair. O rollout entra na semana seguinte.", "aquecimento": "", "alternativa": "Prancha lateral 2 × 20–30 s/lado", "slug": "prancha-rkc", "alt_slug": "prancha-lateral"}]}, {"id": "lower-b", "nome": "Lower B", "duracao": "40–50 min", "reduzida": "Leg press horizontal 1 × 10 com 110, elevação pélvica 1 × 8 com 35, step-up 1 × 8/perna sem peso, mesa flexora 1 × 10/perna com 17,5, prancha lateral 1 × 20 s/lado. RIR 4.", "exercicios": [{"nome": "Leg press horizontal, pés baixos", "cat": "agachamento-joelho", "series": 2, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 110 mesmo sobrando. RIR abaixo de 3 → 100.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Búlgaro de passada curta"}, {"nome": "Elevação pélvica (barra)", "cat": "dobradica-quadril", "series": 2, "reps": "8–10", "carga": 35, "unidade": "kg", "passo": 10, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 35 mesmo sobrando. Dor lombar > 3/10: pare.", "aquecimento": "barra × 10", "alternativa": "Ponte de glúteo no chão com barra"}, {"nome": "Step-up caixa alta (halteres)", "cat": "agachamento-quadril", "series": 2, "reps": "8–10/perna", "carga": null, "unidade": "PC", "passo": 0, "rir": "3–4", "descanso": 90, "criterio": "Só peso do corpo nesta semana. Desça devagar, sem impulso da perna de trás.", "aquecimento": "caixa baixa × 6/perna", "alternativa": "Step-up em caixa mais baixa"}, {"nome": "Mesa flexora unilateral", "cat": "flexao-joelho", "series": 2, "reps": "10–12/perna", "carga": 17.5, "unidade": "kg/perna", "passo": 2.5, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 17,5 mesmo sobrando.", "aquecimento": "metade × 12", "alternativa": "Ponte de glúteo 2 × 12"}, {"nome": "Prancha lateral", "cat": "complemento", "series": 2, "reps": "20–30 s/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "Anote os segundos no campo de repetições. Quadril alto; pare quando ele cair. O suitcase carry entra na semana seguinte.", "aquecimento": "", "alternativa": "Prancha lateral com os joelhos apoiados, 2 × 20–30 s/lado", "slug": "prancha-lateral"}]}]};
-const BUILD = 'ff41d08a50';
+const DATA = {"semana": 9, "bloco": "b01-oito-categorias", "atualizado": "2026-12-28", "checklist": "Sono ≥ 6 h e lombar ≤ 1 → normal. Sono < 6 h por 2–3 noites, lombar 3–4 ou cansaço claro → reduzida. Sinal de alerta (irradiação, formigamento, fraqueza na perna) ou panturrilha com inchaço/calor → não treine.", "sessoes": [{"id": "upper-a", "nome": "Upper A", "duracao": "60–65 min", "reduzida": "Supino 3 × 6–8 com 80, remada 3 × 8–12 com 20, desenvolvimento 2 × 8–12 com 14, barra fixa 3 × 5, casulo + crunch 2 × 20 + 10. RIR 4.", "exercicios": [{"nome": "Supino reto (barra)", "cat": "empurrar-horizontal", "series": 4, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 150, "criterio": "Mantém 85 (semana 8: 8, 8, 8, 6 RIR 1). 4 × 8 com RIR ≥ 2 em duas sessões seguidas → 90. 1ª série abaixo de 6 → termine com 80.", "aquecimento": "30×8 · 45×5 · 60×3 · 75×2", "alternativa": "Supino com halteres", "series_red": 3, "reps_red": "6–8", "carga_red": 80, "rir_red": "4"}, {"nome": "Remada halteres, peito apoiado", "cat": "puxar-horizontal", "series": 4, "reps": "8–12", "carga": 22, "unidade": "kg/halter", "passo": 2, "rir": "2 (0–1 na última)", "descanso": 105, "criterio": "Mantém 22 (fez 12, 12, 10, 8). 12 nas 4 → 24. 1ª série abaixo de 8 → 20.", "aquecimento": "14/halter × 8", "alternativa": "Máquina com apoio no peito", "series_red": 3, "reps_red": "8–12", "carga_red": 20, "rir_red": "4"}, {"nome": "Desenvolvimento sentado (halteres)", "cat": "empurrar-vertical", "series": 3, "reps": "8–12", "carga": 16, "unidade": "kg/halter", "passo": 2, "rir": "2–3", "descanso": 105, "criterio": "Mantém 16 (fez 12, 12, 10). 3 × 12 com RIR ≥ 2 → 18.", "aquecimento": "12/halter × 8", "alternativa": "Máquina de desenvolvimento", "series_red": 2, "reps_red": "8–12", "carga_red": 14, "rir_red": "4"}, {"nome": "Barra fixa supinada", "cat": "puxar-vertical", "series": 4, "reps": "7", "carga": null, "unidade": "PC", "passo": 0, "rir": "2 nas 3 primeiras, 1 na última", "descanso": 180, "criterio": "Fez 7, 7, 6, 3. Descanso 3 min e folga de 2 nas primeiras para a 4ª não desabar. Meta: nenhuma série abaixo de 5. 4 × 7 → meta 4 × 8.", "aquecimento": "3 reps", "alternativa": "Puxada alta supinada", "series_red": 3, "reps_red": "5", "carga_red": null, "rir_red": "4"}, {"nome": "Abdominal casulo com anilha + crunch", "cat": "complemento", "series": 3, "reps": "20 + 10", "carga": 5, "unidade": "kg", "passo": 0, "rir": "2–3", "descanso": 60, "criterio": "Casulo com anilha no peito (20) emendado com crunch (10). Pés sem tocar o chão entre as reps. Lombar incomoda → só o crunch.", "aquecimento": "", "alternativa": "Crunch sem anilha 3 × 15", "slug": "abdominal-casulo-anilha", "series_red": 2, "reps_red": "20 + 10", "carga_red": 5, "rir_red": "4"}]}, {"id": "lower-a", "nome": "Lower A", "duracao": "60–70 min", "reduzida": "Agachamento 2 × 8 com 80 (RIR 4), RDL 2 × 8 com 55, leg press 45° 2 × 10–12 com 100, flexora 2 × 10–12 com 45, Pallof press 2 × 10/lado (ou prancha lateral 2 × 30 s).", "exercicios": [{"nome": "Agachamento livre, barra alta", "cat": "agachamento-joelho", "series": 3, "reps": "6–8", "carga": 85, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 180, "criterio": "Sobe para 85 (semana 8: 3 × 8 RIR 2, lombar 0). 1ª série com RIR abaixo de 2 → faça as outras com 80. Dor > 3/10: pare e troque por goblet.", "aquecimento": "25×8 · 40×5 · 55×3 · 70×2 · 80×1", "alternativa": "Goblet com halter de 30", "series_red": 2, "reps_red": "8", "carga_red": 80, "rir_red": "4"}, {"nome": "RDL (barra)", "cat": "dobradica-quadril", "series": 3, "reps": "8", "carga": 60, "unidade": "kg", "passo": 5, "rir": "3 (teto)", "descanso": 120, "criterio": "Sobe para 60 (posterior resolvida). Pare em 8 mesmo com folga. Lombar 2/10 → volta a 55; 3/10 → troque por elevação pélvica.", "aquecimento": "30×8 · 45×3", "alternativa": "Elevação pélvica com barra", "series_red": 2, "reps_red": "8", "carga_red": 55, "rir_red": "4"}, {"nome": "Leg press 45°, pés altos", "cat": "agachamento-quadril", "series": 3, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "2–3", "descanso": 120, "criterio": "Sobe para 110 (fez 3 × 12 RIR 2 com 100). Conte as anilhas antes da 1ª série.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Leg press horizontal com pés altos", "series_red": 2, "reps_red": "10–12", "carga_red": 100, "rir_red": "4"}, {"nome": "Flexora do Lower A", "cat": "flexao-joelho", "series": 3, "reps": "10–12", "carga": 50, "unidade": "kg", "passo": 5, "rir": "2–3", "descanso": 90, "criterio": "Mantém 50 (fez 3 × 12 RIR 2). 3 × 12 com RIR ≥ 2 de novo → 55. Anote qual máquina (cadeira ou mesa). Lombar 2/10: pare em 2 séries.", "aquecimento": "metade da carga × 12", "alternativa": "A outra flexora", "series_red": 2, "reps_red": "10–12", "carga_red": 45, "rir_red": "4"}, {"nome": "Pallof press (cabo)", "cat": "complemento", "series": 3, "reps": "10/lado", "carga": null, "unidade": "cabo", "passo": 0, "rir": "—", "descanso": 60, "criterio": "De lado para a polia, cabo na altura do peito. Empurra à frente, segura 2 s, tronco e quadril não giram. Carga leve: se o tronco gira, baixe. Anote a carga da polia.", "aquecimento": "", "alternativa": "Prancha lateral 3 × 30–40 s/lado (polia ocupada)", "slug": "pallof-press-cabo", "alt_slug": "prancha-lateral", "series_red": 2, "reps_red": "10/lado", "carga_red": null, "rir_red": "—"}]}, {"id": "upper-b", "nome": "Upper B", "duracao": "40–50 min", "reduzida": "Desenvolvimento 2 × 5 com 35, supino inclinado 1 × 8 com 55, puxada 1 × 10 com 40, serrote 1 × 10/lado com 18, prancha 1 × 20 s. RIR 4.", "exercicios": [{"nome": "Desenvolvimento em pé (barra)", "cat": "empurrar-vertical", "series": 3, "reps": "5–7", "carga": 40, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 150, "criterio": "Semana leve de propósito: fique em 40 mesmo sobrando. 1ª série com RIR abaixo de 3 → 35.", "aquecimento": "20×8 · 30×5 · 35×2", "alternativa": "Sentado com halteres ou máquina", "series_red": 2, "reps_red": "5", "carga_red": 35, "rir_red": "4"}, {"nome": "Supino inclinado ~30° (barra)", "cat": "empurrar-horizontal", "series": 2, "reps": "8–10", "carga": 55, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 55 mesmo sobrando. RIR abaixo de 3 → 50.", "aquecimento": "20×10 · 35×6 · 45×3", "alternativa": "Halteres no mesmo ângulo", "series_red": 1, "reps_red": "8", "carga_red": 55, "rir_red": "4"}, {"nome": "Puxada alta, pegada neutra", "cat": "puxar-vertical", "series": 2, "reps": "10–12", "carga": 40, "unidade": "kg", "passo": 5, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 40 mesmo sobrando. Desça controlando.", "aquecimento": "leve × 10", "alternativa": "Barra fixa pronada 2 × 3–4, longe da falha", "series_red": 1, "reps_red": "10", "carga_red": 40, "rir_red": "4"}, {"nome": "Remada serrote", "cat": "puxar-horizontal", "series": 2, "reps": "10–12/lado", "carga": 18, "unidade": "kg/halter", "passo": 2, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 18. Lombar reclamar → polia baixa sentada.", "aquecimento": "12 × 8", "alternativa": "Remada na polia baixa sentada", "series_red": 1, "reps_red": "10/lado", "carga_red": 18, "rir_red": "4"}, {"nome": "Prancha RKC", "cat": "complemento", "series": 2, "reps": "20–30 s", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "Anote os segundos no campo de repetições. Glúteo apertado, costelas para baixo; pare quando o quadril cair. O rollout entra na semana seguinte.", "aquecimento": "", "alternativa": "Prancha lateral 2 × 20–30 s/lado", "slug": "prancha-rkc", "alt_slug": "prancha-lateral", "series_red": 1, "reps_red": "20 s", "carga_red": null, "rir_red": "—"}]}, {"id": "lower-b", "nome": "Lower B", "duracao": "40–50 min", "reduzida": "Leg press horizontal 1 × 10 com 110, elevação pélvica 1 × 8 com 35, step-up 1 × 8/perna sem peso, mesa flexora 1 × 10/perna com 17,5, prancha lateral 1 × 20 s/lado. RIR 4.", "exercicios": [{"nome": "Leg press horizontal, pés baixos", "cat": "agachamento-joelho", "series": 2, "reps": "10–12", "carga": 110, "unidade": "kg", "passo": 10, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 110 mesmo sobrando. RIR abaixo de 3 → 100.", "aquecimento": "leve × 12 · média × 6", "alternativa": "Búlgaro de passada curta", "series_red": 1, "reps_red": "10", "carga_red": 110, "rir_red": "4"}, {"nome": "Elevação pélvica (barra)", "cat": "dobradica-quadril", "series": 2, "reps": "8–10", "carga": 35, "unidade": "kg", "passo": 10, "rir": "3–4", "descanso": 120, "criterio": "Semana leve de propósito: fique em 35 mesmo sobrando. Dor lombar > 3/10: pare.", "aquecimento": "barra × 10", "alternativa": "Ponte de glúteo no chão com barra", "series_red": 1, "reps_red": "8", "carga_red": 35, "rir_red": "4"}, {"nome": "Step-up caixa alta (halteres)", "cat": "agachamento-quadril", "series": 2, "reps": "8–10/perna", "carga": null, "unidade": "PC", "passo": 0, "rir": "3–4", "descanso": 90, "criterio": "Só peso do corpo nesta semana. Desça devagar, sem impulso da perna de trás.", "aquecimento": "caixa baixa × 6/perna", "alternativa": "Step-up em caixa mais baixa", "series_red": 1, "reps_red": "8/perna", "carga_red": null, "rir_red": "4"}, {"nome": "Mesa flexora unilateral", "cat": "flexao-joelho", "series": 2, "reps": "10–12/perna", "carga": 17.5, "unidade": "kg/perna", "passo": 2.5, "rir": "3–4", "descanso": 90, "criterio": "Semana leve de propósito: fique em 17,5 mesmo sobrando.", "aquecimento": "metade × 12", "alternativa": "Ponte de glúteo 2 × 12", "series_red": 1, "reps_red": "10/perna", "carga_red": 17.5, "rir_red": "4"}, {"nome": "Prancha lateral", "cat": "complemento", "series": 2, "reps": "20–30 s/lado", "carga": null, "unidade": "PC", "passo": 0, "rir": "—", "descanso": 60, "criterio": "Anote os segundos no campo de repetições. Quadril alto; pare quando ele cair. O suitcase carry entra na semana seguinte.", "aquecimento": "", "alternativa": "Prancha lateral com os joelhos apoiados, 2 × 20–30 s/lado", "slug": "prancha-lateral", "series_red": 1, "reps_red": "20 s/lado", "carga_red": null, "rir_red": "—"}]}]};
+const BUILD = '7b45842dbb';
 /* core/state.js */
 const $ = s => document.querySelector(s);
 const app = $('#app'), sheetEl = $('#sheet');
@@ -234,11 +236,19 @@ const unitLbl = u => ({ 'kg': 'kg, com a barra', 'kg/halter': 'kg por halter', '
 const per = e => /lado|perna/.test(e.reps) ? (/perna/.test(e.reps) ? ' por perna' : ' por lado') : '';
 
 function fresh(s) {
-  return { v: 2, data: today(), inicio: null, fim: null, sono: 7, lombar: null, reduzida: false, fase: 'pre', i: 0,
+  return { v: 2, data: today(), inicio: null, fim: null, sono: null, lombar: null, reduzida: false, fase: 'pre', i: 0,
     rest: null, overFrom: null, draft: null, ex: s.exercicios.map(() => ({ nota: '', sets: [], skip: false })) };
 }
+const timed = e => /\d\s*s(?:\/|$)/i.test(e.reps);
+const pair = e => String(e.reps).match(/^(\d+)\s*\+\s*(\d+)$/);
+const measure = (e,z) => timed(e) ? `${z.reps} s${per(e)}` :
+  z.extra != null ? `${z.reps} + ${z.extra}` : `${z.reps}${per(e)}`;
+const targetText = e => esc(e.reps) + (timed(e) ? '' : ' reps');
 function draftFor(i) {
   const e = E(i), sets = S.ex[i].sets, last = sets[sets.length - 1];
+  const parts = pair(e);
+  if (parts) return { carga:last?.carga ?? e.carga, reps:last?.extra != null ? last.reps : +parts[1],
+    extra:last?.extra ?? +parts[2], rir:null };
   return { carga: last ? last.carga : e.carga, reps: last ? last.reps : topReps(e.reps), rir: null };
 }
 const isDone = i => S.ex[i].skip || S.ex[i].sets.length >= E(i).series;
@@ -253,7 +263,7 @@ function finishSet() {
   if (S?.fase !== 'set') return;
   unlockAudio();
   const e = E(), x = S.ex[S.i];
-  x.sets.push({ carga: e.passo ? S.draft.carga : null, reps: S.draft.reps, rir: S.draft.rir });
+  x.sets.push({ carga: e.carga == null ? null : S.draft.carga, reps: S.draft.reps, rir: S.draft.rir, ...(S.draft.extra != null ? {extra:S.draft.extra} : {}) });
   if (navigator.vibrate) navigator.vibrate(25);
   S.overFrom = null;
   const k = nextIdx();
@@ -321,7 +331,7 @@ const store = (() => {
 })();
 
 const validDateKey = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-const validSet = z => z && Number.isFinite(z.reps) &&
+const validSet = z => z && Number.isFinite(z.reps) && (z.extra == null || Number.isSafeInteger(z.extra)) &&
   (z.carga == null || Number.isFinite(z.carga)) && (z.rir == null || Number.isFinite(z.rir));
 const validExercise = e => e && typeof e.nome === 'string' &&
   Number.isInteger(e.series) && e.series > 0 && Number.isFinite(e.descanso) &&
@@ -342,6 +352,7 @@ function load(id) {
         !['pre','set','rest','done'].includes(st.fase) ||
         (st.fase !== 'pre' && !Number.isFinite(st.inicio)) ||
         (st.fase === 'done' && !Number.isFinite(st.fim))) throw Error('sessão inválida');
+    if (st.fase === 'pre' && st.sono === 7 && !st.sonoMarcado) st.sono = null;
     if (st.draft && !validSet(st.draft)) st.draft = null;
     if (st.fase === 'rest' && !(st.rest && inPlan(st.rest.next) &&
         Number.isFinite(st.rest.fim) && Number.isFinite(st.rest.total))) {
@@ -432,13 +443,16 @@ function bindTop() { const l = $('#list'); if (l) l.onclick = list; const b = $(
 
 /* components/set-input.js */
 function setInputs(e,x,d) {
+  const label = timed(e) ? 'Segundos' : d.extra != null ? 'Casulo' : 'Repetições';
   return `      ${e.passo ? `<div class="field"><div class="lbl">${esc(unitLbl(e.unidade))}</div>
         <button data-k="carga" data-d="-1" aria-label="Diminuir carga">−</button><div class="val num">${kg(d.carga)}</div><button data-k="carga" data-d="1" aria-label="Aumentar carga">+</button></div>`
-        : `<div class="bw">Peso corporal</div>`}
-      <div class="field"><div class="lbl">Repetições${per(e)}</div>
-        <button data-k="reps" data-d="-1" aria-label="Menos repetições">−</button><div class="val num">${d.reps}</div><button data-k="reps" data-d="1" aria-label="Mais repetições">+</button></div>
+        : e.carga == null ? '<div class="bw">Peso corporal</div>' : `<div class="bw"><label>Carga (kg) <input id="fixedLoad" type="number" min="0" step="any" inputmode="decimal" value="${d.carga}"></label></div>`}
+      <div class="field"><div class="lbl">${label}${per(e)}</div>
+        <button data-k="reps" data-d="-1" aria-label="Diminuir ${label}">−</button><div class="val num">${d.reps}</div><button data-k="reps" data-d="1" aria-label="Aumentar ${label}">+</button></div>
+      ${d.extra == null ? '' : `<div class="field"><div class="lbl">Crunch</div>
+        <button data-k="extra" data-d="-1" aria-label="Diminuir crunch">−</button><div class="val num">${d.extra}</div><button data-k="extra" data-d="1" aria-label="Aumentar crunch">+</button></div>`}
       ${e.rir === '—' ? '' : `<div class="rir"><span>RIR</span>${[0, 1, 2, 3, 4, 5].map(r => `<button data-r="${r}" aria-pressed="${d.rir === r}" class="${d.rir === r ? 'on' : ''}">${r}${r === 5 ? '+' : ''}</button>`).join('')}</div>`}
-      <div class="done-sets">${x.sets.map((z, k) => `<button data-edit="${k}">${z.carga != null ? kg(z.carga) + '×' : ''}${z.reps}${z.rir != null ? ' @' + z.rir : ''}</button>`).join('')}</div>
+      <div class="done-sets">${x.sets.map((z, k) => `<button data-edit="${k}">${z.carga != null ? kg(z.carga) + '×' : ''}${measure(e,z)}${z.rir != null ? ' @' + z.rir : ''}</button>`).join('')}</div>
 `;
 }
 function refreshInputs(button) {
@@ -448,9 +462,17 @@ function refreshInputs(button) {
   $(target).focus({preventScroll:true});
 }
 function bindInputs(e,d) {
+  const fixed = $('#fixedLoad');
+  if (fixed) {
+    fixed.required = true;
+    fixed.oninput = () => {
+      $('#done').disabled = !fixed.validity.valid;
+      if (fixed.validity.valid) { d.carga = fixed.valueAsNumber; save(); }
+    };
+  }
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
     const k = b.dataset.k, dir = +b.dataset.d;
-    d[k] = k === 'carga' ? Math.max(0, +(d.carga + dir * e.passo).toFixed(2)) : Math.max(0, d.reps + dir);
+    d[k] = k === 'carga' ? Math.max(0, +(d.carga + dir * e.passo).toFixed(2)) : Math.max(0, d[k] + dir);
     save(); refreshInputs(b);
   });
   app.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const r = +b.dataset.r; d.rir = d.rir === r ? null : r; save(); refreshInputs(b); });
@@ -509,19 +531,23 @@ function editSet(k) {
   if (!z) return;
   const reviewing = S.fase === 'rest';
   sheet(`<h2>Corrigir série ${k + 1}</h2><div class="edit3">
-    ${e.passo ? `<label>Carga<input id="c" inputmode="decimal" value="${kg(z.carga)}"></label>` : '<span></span>'}
-    <label>Reps<input id="r" inputmode="numeric" value="${z.reps}"></label>
+    ${e.carga != null ? `<label>Carga<input id="c" inputmode="decimal" value="${z.carga == null ? "" : kg(z.carga)}"></label>` : '<span></span>'}
+    ${z.extra == null ? '' : `<label>Crunch<input id="extra" inputmode="numeric" value="${z.extra}"></label>`}
+    <label>${timed(e) ? 'Segundos' : z.extra != null ? 'Casulo' : 'Reps'}<input id="r" inputmode="numeric" value="${z.reps}"></label>
     <label>RIR<input id="i" inputmode="numeric" value="${z.rir ?? ''}"></label></div>
     <div class="row">${reviewing ? '<button id="cancel">Cancelar</button>' : '<button class="warn" id="del">Apagar série</button>'}<button class="pri" id="ok">Salvar correção</button></div>`);
   $('#ok').onclick = () => {
-    const loadText = e.passo ? $('#c').value.trim().replace(',', '.') : '0';
+    const loadText = e.carga != null ? $('#c').value.trim().replace(',', '.') : '0';
     const reps = $('#r').value.trim(), rir = $('#i').value.trim();
+    const extra = $('#extra')?.value.trim();
+    if (z.extra != null && (!extra || !Number.isSafeInteger(+extra) || +extra < 0)) return alert('Confira o crunch.');
     if (!loadText || !Number.isFinite(+loadText) || +loadText < 0 ||
         !reps || !Number.isSafeInteger(+reps) || +reps < 0 ||
         (rir && (!Number.isInteger(+rir) || +rir < 0 || +rir > 5))) {
       return alert('Confira a carga, as repetições e o RIR (0 a 5 ou vazio).');
     }
-    if (e.passo) z.carga = +loadText;
+    if (e.carga != null) z.carga = +loadText;
+    if (z.extra != null) z.extra = +extra;
     z.reps = +reps; z.rir = rir ? +rir : null;
     save(); render();
   };
@@ -535,8 +561,10 @@ function list() {
     <div class="row"><button id="fin">Encerrar treino</button><button id="exitSession">Sair para sessões</button></div>
     <div class="row" style="margin-top:28px"><button class="warn" id="wipe" style="background:none;border-color:transparent">Apagar progresso deste treino</button></div>`);
   sheetEl.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.go;
+    if (S.fase === 'set' && i === S.i) return closeSheet();
     if (S.fase === 'done') { S.fim = null; startTick(); }
-    const i = +b.dataset.go; S.ex[i].skip = false; S.i = i; S.draft = draftFor(i); S.rest = null; S.overFrom = null; S.fase = 'set'; save(); render();
+    S.ex[i].skip = false; S.i = i; S.draft = draftFor(i); S.rest = null; S.overFrom = null; S.fase = 'set'; save(); render();
   });
   $('#fin').onclick = () => { if (confirm('Encerrar o treino e gerar o resumo?')) { S.fase = 'done'; S.fim = Date.now(); S.rest = null; save(); render(); } };
   sheetEl.querySelector('#exitSession').onclick = toHome;
@@ -605,11 +633,22 @@ const snapOf = st => JSON.stringify(st.ex.map(x => [x.sets, x.skip, x.nota]));
 // treino concluído: os exercícios são os do que foi enviado (a ficha pode ter mudado depois)
 const sessFor = (base, st) => st && st.exs ? { ...base, exercicios: st.exs } : base;
 // local manda quando há algo deste aparelho ainda não refletido no repo
+function changed(st) {
+  return st?.fim != null && st.enviadoFim != null &&
+    (st.enviadoFim !== st.fim || st.enviadoSnap !== snapOf(st));
+}
+function confirmed(st, id) {
+  const item = remoto().itens[id];
+  if (!item || !st?.fim || st.data !== item.data) return false;
+  const rs = fromRemote(DATA.sessoes.find(s => s.id === id), item.p);
+  return rs.fim === st.fim && rs.inicio === st.inicio && snapOf(rs) === snapOf(st)
+    && rs.sono === st.sono && rs.lombar === st.lombar && rs.reduzida === st.reduzida;
+}
 function localManda(st, id) {
   if (!st) return false;
   if (fila().some(x => x.path.endsWith(`-${id}-s${DATA.semana}.json`))) return true;
   if (!st.fim) return !!st.inicio;
-  return st.enviadoFim == null || st.enviadoFim !== st.fim || st.enviadoSnap !== snapOf(st);
+  return st.enviadoFim == null || changed(st) || (st.aguardaEnvio && !confirmed(st,id));
 }
 function fromRemote(base, p) {
   const exs = p.exercicios.map(x => {
@@ -621,7 +660,7 @@ function fromRemote(base, p) {
   const st = { v: 2, data: p.data, inicio: Date.parse(p.inicio), fim: Date.parse(p.fim), sono: p.sono_h, lombar: p.lombar_antes,
     reduzida: !!p.reduzida, fase: 'done', i: 0, rest: null, overFrom: null, draft: null, exs,
     ex: p.exercicios.map(x => ({ nota: x.nota || '', skip: !!x.pulado,
-      sets: (x.executado || []).map(z => ({ carga: z.carga ?? null, reps: z.reps, rir: z.rir ?? null })) })) };
+      sets: (x.executado || []).map(z => ({ carga: z.carga ?? null, reps: z.segundos ?? z.reps, rir: z.rir ?? null, ...(z.extra != null ? {extra:z.extra} : {}) })) })) };
   st.enviadoFim = st.fim; st.enviadoSnap = snapOf(st);
   return st;
 }
@@ -661,7 +700,7 @@ function validPayload(p, id, week) {
     Number.isFinite(Date.parse(p.inicio)) && Number.isFinite(Date.parse(p.fim)) &&
     Array.isArray(p.exercicios) && p.exercicios.length > 0 &&
     p.exercicios.every(x => x && typeof x.nome === 'string' &&
-      Array.isArray(x.executado) && x.executado.every(validSet));
+      Array.isArray(x.executado) && x.executado.every(z => z?.segundos != null ? Number.isFinite(z.segundos) && validSet({...z,reps:z.segundos}) : validSet(z)));
 }
 function validQueued(item) {
   try {
@@ -690,12 +729,15 @@ function payload() {
     sono_h: S.sono, lombar_antes: S.lombar, reduzida: S.reduzida,
     exercicios: sess.exercicios.map((e, i) => ({ nome: e.nome, categoria: e.cat,
       prescrito: { series: e.series, reps: e.reps, carga: e.carga, unidade: e.unidade, rir: e.rir },
-      executado: S.ex[i].sets, pulado: S.ex[i].skip, nota: S.ex[i].nota })),
+      executado: S.ex[i].sets.map(z => timed(e) ? {...z, segundos:z.reps, reps:null} : z), pulado: S.ex[i].skip, nota: S.ex[i].nota })),
     resumo: summary() };
 }
 function enqueue() {
+  S.aguardaEnvio = true;
   const path = `sessoes/${S.data}-${sess.id}-s${DATA.semana}.json`;
-  setFila(fila().filter(x => x.path !== path).concat([{ path, body: JSON.stringify(payload(), null, 2) }]));
+  const base = remoto().itens[sess.id];
+  const baseSha = base?.path === path ? base.sha : null;
+  setFila(fila().filter(x => x.path !== path).concat([{ path, baseSha, body: JSON.stringify(payload(), null, 2) }]));
 }
 async function gh(path, opt = {}) {
   return fetch(`https://api.github.com/repos/${REPO}${path}`, { ...opt, headers: { Authorization: `Bearer ${store.getItem(TOKEN)}`,
@@ -721,21 +763,31 @@ async function flush() {
       let sha = prior.sha;
       // A resposta de um PUT anterior pode ter se perdido mesmo após o commit.
       if (prior.content?.replace(/\s/g, '') !== content) {
+        if (sha && sha !== item.baseSha) throw Error('conflict');
         const r = await gh(url, { method: 'PUT', body: JSON.stringify({
           message: `Treino ${item.path}`, content, ...(sha ? { sha } : {}) }) });
         if (!r.ok) throw new Error(r.status);
         sha = (await r.json()).content?.sha;
       }
+      if (!sha) throw Error('Sem confirmação do destino');
       const current = fila();
       if (!current.some(same)) continue;
       setFila(current.filter(x => !same(x)));
       const p = JSON.parse(item.body);
-      if (p.semana === DATA.semana) guardaRemoto(p.treino, { sha, data: p.data, path: item.path, p });
+      if (p.semana === DATA.semana) {
+        guardaRemoto(p.treino, { sha, data:p.data, path:item.path, p });
+        const st = load(p.treino);
+        if (confirmed(st,p.treino)) {
+          st.aguardaEnvio = false;
+          store.setItem(KEY(p.treino),JSON.stringify(st));
+          if (sess?.id === p.treino && confirmed(S,p.treino)) S.aguardaEnvio = false;
+        }
+      }
     }
     syncState = { k: 'ok', msg: 'Enviado. O Arnold registra e te responde.' };
   } catch (e) {
     const s = String(e.message);
-    syncState = { k: 'err', msg: s === '401' || s === '403' || s === '404' ? 'A chave de envio não funciona mais. Configure de novo na tela inicial.' : 'Não deu para enviar agora. Fica na fila e tento de novo.' };
+    syncState = { k: 'err', msg: s === 'conflict' ? 'Outra versão no destino. Compartilhe o resumo para conferir antes de substituir.' : s === '401' || s === '403' || s === '404' ? 'A chave de envio não funciona mais. Configure de novo na tela inicial.' : 'Não deu para enviar agora. Fica na fila e tento de novo.' };
   }
   flushing = false; drawSync();
 }
@@ -745,10 +797,20 @@ function drawSync() {
     el.className = 'sync wait'; el.innerHTML = `<i></i><span>Este treino mudou. Substituir a versão anterior?</span><button id="retry">Enviar de novo</button>`;
     $('#retry').onclick = confirmResend; return;
   }
-  const k = fila().length ? syncState.k : (syncState.k === 'idle' ? 'ok' : syncState.k);
-  const msg = syncState.msg || (fila().length ? 'Na fila para envio' : 'Enviado');
-  el.className = `sync ${k}`; el.innerHTML = `<i></i><span>${esc(msg)}</span>${k === 'ok' ? '' : '<button id="retry">' + (store.getItem(TOKEN) ? 'Tentar de novo' : 'Ligar') + '</button>'}`;
-  const r = $('#retry'); if (r) r.onclick = () => store.getItem(TOKEN) ? flush() : config();
+  const queued = fila().some(x => x.path === `sessoes/${S.data}-${sess.id}-s${DATA.semana}.json`);
+  if (!queued && confirmed(S,sess.id)) {
+    el.className = 'sync ok';
+    el.innerHTML = '<i></i><span>Enviado</span>';
+    return;
+  }
+  const msg = queued ? (syncState.msg || 'Na fila para envio') : 'Envio sem confirmação. Confira ou envie novamente.';
+  el.className = 'sync ' + (queued && syncState.k === 'wait' ? 'wait' : 'err');
+  el.innerHTML = `<i></i><span>${esc(msg)}</span><button id="retry">${store.getItem(TOKEN) ? 'Tentar de novo' : 'Ligar'}</button>`;
+  $('#retry').onclick = () => {
+    if (!store.getItem(TOKEN)) return config();
+    if (!queued) { enqueue(); save(); }
+    flush();
+  };
 }
 function config() {
   const has = !!store.getItem(TOKEN);
@@ -804,10 +866,11 @@ function drawHome() {
     const d = load(s.id), n = d ? d.ex.reduce((a, x) => a + x.sets.length, 0) : 0, r = rem[s.id];
     const tot = sessFor(s, d).exercicios.reduce((a, e) => a + e.series, 0);
     // o repositório vale para "concluído"; progresso local não enviado continua como "continuar"
-    const andando = d && !d.fim && d.inicio, feito = !andando && r && !(d && d.fim && d.enviadoFim == null);
+    const andando = d && !d.fim && d.inicio, feito = !andando && r && !localManda(d,s.id);
+    const pending = d?.fim && changed(d);
     if (!andando && (feito || d?.fim)) completed++;
-    const st = andando ? `${r ? 'editando' : 'continuar'}, ${n} de ${tot} séries` : feito ? `concluído ${ddmm(r.data)}`
-      : d && d.fim ? 'feito, toque para exportar' : s.duracao;
+    const st = andando ? `${r ? 'editando' : 'continuar'}, ${n} de ${tot} séries` : pending ? 'correção pendente' : feito ? `concluído ${ddmm(r.data)}`
+      : d && d.fim ? 'feito, envio sem confirmação' : s.duracao;
     const main = `<button data-s="${s.id}" class="${andando ? 'resume' : feito ? 'feito' : ''}"><b>${s.nome}</b><span>${st}</span></button>`;
     return d && (d.inicio || d.fim) ? `<div class="card">${main}<button class="more" data-m="${s.id}" aria-label="Opções do ${s.nome}">⋯</button></div>` : main;
   }).join('');
@@ -852,7 +915,8 @@ function wipe(id) {
 /* screens/preparation.js */
 function pre() {
   const lomb = S.lombar;
-  const reduz = S.sono !== '' && S.sono < 6 || lomb != null && lomb >= 3;
+  const reduz = S.sono != null && S.sono !== '' && S.sono < 6 || lomb != null && lomb >= 3;
+  const blocked = lomb >= 5 && sess.id.startsWith('lower-');
   const verdict = lomb != null && lomb >= 5 ? ['Não treine pernas hoje', 'Lombar 5 ou mais. Se tiver irradiação, formigamento ou fraqueza na perna, procure atendimento antes de treinar.']
     : reduz ? ['Versão reduzida', sess.reduzida] : ['Treino normal', `Duração prevista: ${sess.duracao}.`];
   if (reduz !== S.reduzida) { S.reduzida = reduz; save(); }
@@ -862,11 +926,21 @@ function pre() {
     <div class="q"><div>Quantas horas você dormiu?</div><div class="chips" id="sono">${[5, 6, 7, 8, 9].map(h => `<button data-v="${h}" aria-pressed="${S.sono === h}" class="${S.sono === h ? 'on' : ''}">${h}${h === 9 ? '+' : ''}</button>`).join('')}</div></div>
     <div class="q"><div>Dor na lombar agora, de 0 a 10</div><div class="chips" id="lomb">${[0, 1, 2, 3, 4, 5].map(v => `<button data-v="${v}" aria-pressed="${lomb === v}" class="${lomb === v ? 'on' : ''}">${v}${v === 5 ? '+' : ''}</button>`).join('')}</div></div>
     <div class="verdict"><b>${verdict[0]}</b>${esc(verdict[1])}</div>
-    <div style="margin-top:auto;padding-top:20px"><button class="go" id="start">Começar treino<small>${esc(E(0).nome)}</small></button></div></div>`;
+    <div style="margin-top:auto;padding-top:20px"><button class="go" id="start" ${blocked ? "disabled" : ""}>${blocked ? "Treino de pernas bloqueado" : "Começar treino"}<small>${blocked ? "Volte às sessões" : esc(E(0).nome)}</small></button></div></div>`;
   $('#toHome').onclick = toHome;
-  $('#sono').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.sono = +b.dataset.v; save(); pre(); $(`#${ev.currentTarget.id} [data-v="${b.dataset.v}"]`).focus({preventScroll:true}); } };
+  $('#sono').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.sono = +b.dataset.v; S.sonoMarcado = true; save(); pre(); $(`#${ev.currentTarget.id} [data-v="${b.dataset.v}"]`).focus({preventScroll:true}); } };
   $('#lomb').onclick = ev => { const b = ev.target.closest('button'); if (b) { S.lombar = +b.dataset.v; save(); pre(); $(`#${ev.currentTarget.id} [data-v="${b.dataset.v}"]`).focus({preventScroll:true}); } };
-  $('#start').onclick = () => { unlockAudio(); S.inicio = Date.now(); S.fase = 'set'; S.i = 0; S.draft = draftFor(0); save(); render(); };
+  $('#start').onclick = () => {
+    if (blocked || S.fase !== 'pre') return;
+    unlockAudio();
+    if (reduz) {
+      S.exs = sess.exercicios.map(e => ({ ...e, series:e.series_red, reps:e.reps_red,
+        carga:e.carga_red, rir:e.rir_red, passo:e.carga_red == null ? 0 : e.passo }));
+      sess = sessFor(sess, S);
+    }
+    S.data = today(); S.inicio = Date.now(); S.fase = 'set'; S.i = 0;
+    S.draft = draftFor(0); save(); render();
+  };
 }
 
 
@@ -883,7 +957,7 @@ function setScreen() {
     <div class="eyebrow">Exercício ${S.i+1} de ${sess.exercicios.length}</div>
     <div class="exname">${esc(e.nome)}</div>
     <div class="setno">${extra ? `Série extra (${j + 1})` : `Série ${j + 1} de ${e.series}`}</div>
-    <div class="goal">Meta: <b>${esc(e.reps)} reps</b>, RIR <b>${esc(e.rir)}</b>${e.carga != null ? `, <b>${kg(e.carga)} ${esc(e.unidade)}</b>` : ''}${S.reduzida ? '. Hoje: versão reduzida, RIR 4' : ''}</div>
+    <div class="goal">Meta: <b>${targetText(e)}</b>, RIR <b>${esc(e.rir)}</b>${e.carga != null ? `, <b>${kg(e.carga)} ${esc(e.unidade)}</b>` : ''}${S.reduzida ? '. Versão reduzida' : ''}</div>
     ${j === 0 && e.aquecimento ? `<div class="warm">Aquecimento antes, não conta como série: ${esc(e.aquecimento)}</div>` : ''}
     <div class="inputs">
       ${setInputs(e,x,d)}
@@ -911,7 +985,7 @@ function restScreen() {
   app.innerHTML = `<div class="screen rest"><div class="fill" id="fill"></div>${topBar()}
     <div class="cap">Descanso</div>
     <div class="big num" id="left" role="timer">${mmss(r.total)}</div>
-    <div class="next"><small>${sameEx ? 'A seguir' : 'Próximo exercício'}</small><b>${esc(n.nome)}</b>Série ${j + 1} de ${n.series}, ${carga}, ${esc(n.reps)} reps</div>
+    <div class="next"><small>${sameEx ? 'A seguir' : 'Próximo exercício'}</small><b>${esc(n.nome)}</b>Série ${j + 1} de ${n.series}, ${carga}, ${targetText(n)}</div>
     <div class="adj"><button id="m15">−15 s</button><button id="p15">+15 s</button><button class="skip" id="now">Começar agora</button></div>
     <button id="review">Revisar última série · ${esc(E().nome)}</button>
     ${!sameEx && S.ex[S.i].sets.length >= E().series ? `<div class="minor" style="justify-content:center"><button id="more">Fazer mais uma série de ${esc(E().nome)}</button></div>` : ''}
@@ -934,8 +1008,9 @@ function doneScreen() {
   const t = summary();
   const sets = S.ex.flatMap(x => x.sets);
   const planned = sess.exercicios.reduce((sum,e) => sum + e.series, 0);
-  const reps = sets.reduce((sum,z) => sum + z.reps, 0);
-  const volume = sets.reduce((sum,z) => sum + (z.carga ?? 0) * z.reps, 0);
+  const counted = S.ex.flatMap((x,i) => timed(E(i)) ? [] : x.sets);
+  const reps = counted.reduce((sum,z) => sum + z.reps + (z.extra ?? 0), 0);
+  const volume = counted.reduce((sum,z) => sum + (z.carga ?? 0) * z.reps, 0);
   app.innerHTML = `<div class="screen summary">${topBar()}
     <h1 class="h">Treino feito</h1><p class="sub">${S.data !== today() ? `Em ${ddmm(S.data)}, ` : ''}${Math.round((S.fim - S.inicio) / 60000)} minutos. Para corrigir, toque em Voltar ao treino.</p>
     <div class="stats"><span><b>${sets.length} / ${planned}</b> séries</span><span><b>${reps}</b> repetições</span></div>
@@ -962,7 +1037,7 @@ function confirmResend() {
   const antes = Math.round((S.enviadoFim - S.inicio) / 60000), agora = Math.round((S.fim - S.inicio) / 60000);
   const outroFim = antes !== agora;
   sheet(`<h2>Enviar de novo?</h2>
-    <p>Este treino já foi enviado (fim às ${hhmm(S.enviadoFim)}, ${antes} min). Enviar de novo substitui o anterior, e o Arnold registra como correção.</p>
+    <p>Versão anterior (fim às ${hhmm(S.enviadoFim)}, ${antes} min). Reenviar substitui a versão anterior, e o Arnold registra como correção.</p>
     <p><b>O que mudou</b>${mudou ? 'Séries, RIR ou notas foram alterados.' : 'Nenhuma série, RIR ou nota mudou.'}${outroFim ? ` A duração passaria de ${antes} para ${agora} min.` : ''}</p>
     <div class="row" style="flex-direction:column;gap:8px">
       ${outroFim ? `<button class="pri" id="keep">Enviar mantendo ${antes} min</button><button id="new">Enviar com ${agora} min</button>` : '<button class="pri" id="new">Enviar de novo</button>'}
@@ -980,10 +1055,10 @@ function confirmResend() {
 function summary() {
   const min = Math.round(((S.fim || Date.now()) - (S.inicio || Date.now())) / 60000);
   const L = [`${sess.nome}, semana ${DATA.semana}, ${S.data}, ${min} min${S.reduzida ? ', versão reduzida' : ''}`,
-    `Antes: sono ${S.sono} h, lombar ${S.lombar ?? 'não informado'}`];
+    `Antes: sono ${S.sono == null ? "não informado" : S.sono + " h"}, lombar ${S.lombar ?? 'não informado'}`];
   sess.exercicios.forEach((e, i) => {
     const x = S.ex[i];
-    const sets = x.sets.map(z => `${z.carga != null ? kg(z.carga) + '×' : ''}${z.reps}${z.rir != null ? ' RIR ' + z.rir : ''}`).join(', ');
+    const sets = x.sets.map(z => `${z.carga != null ? kg(z.carga) + '×' : ''}${measure(e,z)}${z.rir != null ? ' RIR ' + z.rir : ''}`).join(', ');
     L.push(`${e.nome} (prescrito ${e.carga != null ? kg(e.carga) + ' ' + e.unidade : 'PC'}): ${sets || 'não feito'}${x.nota ? '. Nota: ' + x.nota : ''}`);
   });
   return L.join('\n');
